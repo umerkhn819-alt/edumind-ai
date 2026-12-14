@@ -7,6 +7,8 @@ export type NavItemId =
   | "tutor"
   | "library"
   | "exams"
+  | "flashcards"
+  | "planner"
   | "progress"
   | "settings";
 

@@ -1,244 +1,258 @@
 "use client";
 
 import { useState } from "react";
-import {
-  User,
-  Sparkles,
-  Server,
-  Check,
-  Save,
-} from "lucide-react";
-import { currentUserProfile } from "@/data/mock-academic-data";
-import { Button } from "@/components/ui/button";
+import { User, Sparkles, ShieldCheck, Save, Check, AlertCircle } from "lucide-react";
+import { useAuth } from "@/contexts/auth-context";
+import type { ApiUser, TutorMode, UserPreferencesUpdatePayload } from "@/types/api";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
-export default function SettingsPage() {
-  const [profile, setProfile] = useState(currentUserProfile);
-  const [tutorStyle, setTutorStyle] = useState("socratic");
-  const [dailyGoal, setDailyGoal] = useState("2.5");
-  const [savedFeedback, setSavedFeedback] = useState(false);
+interface SettingsFormProps {
+  user: ApiUser | null;
+  onSaveProfile: (payload: UserPreferencesUpdatePayload) => Promise<ApiUser>;
+}
 
-  const handleSave = (e: React.FormEvent) => {
+function SettingsForm({ user, onSaveProfile }: SettingsFormProps) {
+  const [fullName, setFullName] = useState(user?.full_name || "");
+  const [major, setMajor] = useState(user?.major || "");
+  const [academicTerm, setAcademicTerm] = useState(user?.academic_term || "");
+  const [dailyHours, setDailyHours] = useState<number>(
+    user?.daily_study_target_hours ?? 2.0
+  );
+  const [tutorStyle, setTutorStyle] = useState<TutorMode>(
+    user?.preferred_tutor_mode || "detailed"
+  );
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedBanner, setSavedBanner] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSavedFeedback(true);
-    setTimeout(() => setSavedFeedback(false), 2500);
+    setIsSaving(true);
+    setSavedBanner(false);
+    setError(null);
+    try {
+      await onSaveProfile({
+        full_name: fullName.trim(),
+        major: major.trim() || null,
+        academic_term: academicTerm.trim() || null,
+        preferred_tutor_mode: tutorStyle,
+        daily_study_target_hours: dailyHours,
+      });
+      setSavedBanner(true);
+      window.setTimeout(() => setSavedBanner(false), 3000);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to save settings."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
-    <div className="space-y-6 max-w-4xl pb-12">
-      {/* Header */}
+    <div className="max-w-4xl space-y-6 pb-10">
       <div>
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">
-          Settings & Academic Preferences
+        <h1 className="text-2xl font-bold text-slate-900">
+          Settings & Preferences
         </h1>
-        <p className="text-xs md:text-sm text-slate-500 mt-1">
-          Configure your academic profile, AI tutor interaction style, and platform parameters.
+        <p className="text-sm text-slate-500 mt-1">
+          Configure your academic profile, daily study targets, and AI Tutor defaults. Changes persist directly to your account.
         </p>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
-        {/* 1. Academic Profile Section */}
-        <div className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <User className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              Academic Identity
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
-                Full Name
-              </label>
-              <Input
-                value={profile.name}
-                onChange={(e) =>
-                  setProfile({ ...profile, name: e.target.value })
-                }
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
-                University Email
-              </label>
-              <Input
-                value={profile.email}
-                onChange={(e) =>
-                  setProfile({ ...profile, email: e.target.value })
-                }
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
-                Degree / Major
-              </label>
-              <Input
-                value={profile.major}
-                onChange={(e) =>
-                  setProfile({ ...profile, major: e.target.value })
-                }
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
-                Current Term
-              </label>
-              <Input
-                value={profile.term}
-                onChange={(e) =>
-                  setProfile({ ...profile, term: e.target.value })
-                }
-              />
-            </div>
-          </div>
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+        >
+          <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+          <span>{error}</span>
         </div>
+      )}
 
-        {/* 2. AI Tutor & Learning Parameters */}
-        <div className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <Sparkles className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              AI Tutor & Study Preferences
-            </h3>
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
-                Default Tutoring Style
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  {
-                    id: "socratic",
-                    title: "Socratic Method",
-                    desc: "Guides you with probing questions to discover answers yourself.",
-                  },
-                  {
-                    id: "detailed",
-                    title: "Step-by-Step",
-                    desc: "Provides exhaustive mathematical proofs and conceptual walkthroughs.",
-                  },
-                  {
-                    id: "concise",
-                    title: "Exam Summary",
-                    desc: "High-density flash summaries focused strictly on exam recall.",
-                  },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setTutorStyle(item.id)}
-                    className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
-                      tutorStyle === item.id
-                        ? "border-indigo-600 bg-indigo-50/60 ring-1 ring-indigo-600"
-                        : "border-slate-200 bg-white hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="text-xs font-bold text-slate-900">
-                      {item.title}
-                    </div>
-                    <div className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                      {item.desc}
-                    </div>
-                  </button>
-                ))}
+      <form onSubmit={handleSave} className="space-y-6">
+        {/* Academic Profile */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <User className="h-4.5 w-4.5 text-indigo-600" />
+              <CardTitle className="text-base">Academic Profile</CardTitle>
+            </div>
+            <CardDescription>
+              Saved in PostgreSQL and used to personalize dashboard goals and study targets.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Full Name
+                </label>
+                <Input
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  University Email
+                </label>
+                <Input type="email" value={user?.email || ""} disabled />
               </div>
             </div>
 
-            <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
-                Daily Study Target (Hours)
-              </label>
-              <div className="max-w-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Major / Focus Area
+                </label>
+                <Input
+                  value={major}
+                  onChange={(e) => setMajor(e.target.value)}
+                  placeholder="e.g., Computer Science"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Academic Term
+                </label>
+                <Input
+                  value={academicTerm}
+                  onChange={(e) => setAcademicTerm(e.target.value)}
+                  placeholder="e.g., Fall 2026"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Daily Study Target (Hours)
+                </label>
                 <Input
                   type="number"
-                  step="0.5"
-                  min="0.5"
-                  max="12"
-                  value={dailyGoal}
-                  onChange={(e) => setDailyGoal(e.target.value)}
+                  min={0.5}
+                  max={16}
+                  step={0.5}
+                  value={dailyHours}
+                  onChange={(e) => setDailyHours(Number(e.target.value) || 2.0)}
                 />
               </div>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* 3. Architecture & Cloud Infrastructure Specification */}
-        <div className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <Server className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-semibold text-slate-900">
-              Cloud Architecture & Service Bindings
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/70">
-              <span className="font-semibold text-slate-800 block mb-0.5">
-                Database: Cloud PostgreSQL + pgvector
-              </span>
-              <span className="text-slate-500 text-[11px]">
-                Vector similarity search & relational data (Supabase excluded per project rules).
-              </span>
+        {/* AI Tutor Pedagogy Settings */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4.5 w-4.5 text-purple-600" />
+                <CardTitle className="text-base">
+                  Default AI Tutor Mode
+                </CardTitle>
+              </div>
+              <Badge variant="purple" size="sm">
+                Gemini + pgvector RAG
+              </Badge>
             </div>
-
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/70">
-              <span className="font-semibold text-slate-800 block mb-0.5">
-                AI Engine: Google Gemini API Free Tier
-              </span>
-              <span className="text-slate-500 text-[11px]">
-                Grounding and query synthesis subject to quota thresholds.
-              </span>
+            <CardDescription>
+              Select your default reasoning style when opening new AI Tutor sessions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {[
+                {
+                  id: "socratic" as TutorMode,
+                  title: "Socratic Guide",
+                  desc: "Guides you with probing questions to build intuition.",
+                },
+                {
+                  id: "detailed" as TutorMode,
+                  title: "Detailed Breakdown",
+                  desc: "Clear step-by-step explanations with source citations.",
+                },
+                {
+                  id: "exam" as TutorMode,
+                  title: "Exam Coach",
+                  desc: "Concise definitions, key distinctions, and exam traps.",
+                },
+              ].map((style) => (
+                <button
+                  key={style.id}
+                  type="button"
+                  onClick={() => setTutorStyle(style.id)}
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    tutorStyle === style.id
+                      ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500"
+                      : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="text-sm font-semibold text-slate-900">
+                    {style.title}
+                  </div>
+                  <div className="text-xs text-slate-500 mt-1">{style.desc}</div>
+                </button>
+              ))}
             </div>
+          </CardContent>
+        </Card>
 
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/70">
-              <span className="font-semibold text-slate-800 block mb-0.5">
-                Parser: Open-Source Docling
-              </span>
-              <span className="text-slate-500 text-[11px]">
-                Structured PDF, slide, and table parsing without developer GPU requirements.
-              </span>
+        {/* Platform Architecture Summary */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4.5 w-4.5 text-emerald-600" />
+              <CardTitle className="text-base">
+                Platform Stack & Storage
+              </CardTitle>
             </div>
-
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/70">
-              <span className="font-semibold text-slate-800 block mb-0.5">
-                Storage: Cloud Object Storage
-              </span>
-              <span className="text-slate-500 text-[11px]">
-                Zero-egress cloud buckets for uploaded course documents.
-              </span>
+            <CardDescription>
+              Active cloud-first services powering your workspace.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="success">Database: Neon PostgreSQL + pgvector</Badge>
+              <Badge variant="info">Object Storage: Cloudflare R2</Badge>
+              <Badge variant="primary">AI Engine: Google Gemini API</Badge>
+              <Badge variant="neutral">Parsers: PyMuPDF · python-docx · python-pptx</Badge>
+              <Badge variant="purple">Spaced Repetition: FSRS v6</Badge>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* Save Bar */}
-        <div className="flex items-center justify-between pt-2">
-          {savedFeedback ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
-              Preferences saved locally!
-            </span>
-          ) : (
-            <span className="text-xs text-slate-400">
-              Settings will sync to cloud user profile upon backend connection.
+        <div className="flex items-center justify-end gap-3">
+          {savedBanner && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+              <Check className="h-4 w-4" />
+              Preferences saved!
             </span>
           )}
-
           <Button
             type="submit"
             variant="primary"
-            size="md"
+            disabled={isSaving}
             icon={<Save className="h-4 w-4" />}
           >
-            Save Preferences
+            {isSaving ? "Saving..." : "Save Changes"}
           </Button>
         </div>
       </form>
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  const { user, updateProfile } = useAuth();
+  return (
+    <SettingsForm
+      key={`${user?.id || "anon"}-${user?.updated_at || ""}`}
+      user={user}
+      onSaveProfile={updateProfile}
+    />
   );
 }

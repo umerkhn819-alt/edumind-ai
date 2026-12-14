@@ -1,283 +1,472 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
-  Calendar,
-  Sparkles,
   AlertCircle,
+  BookOpen,
+  Clock,
+  FileCheck2,
+  History,
+  Loader2,
+  Play,
+  Plus,
+  Sparkles,
+  Trash2,
 } from "lucide-react";
-import { sampleCourses } from "@/data/mock-academic-data";
-import { Button } from "@/components/ui/button";
+import { assessmentsApi, coursesApi } from "@/lib/api-client";
+import type {
+  ApiAssessmentAttemptActive,
+  ApiAssessmentAttemptDetail,
+  ApiAssessmentDetail,
+  ApiAssessmentSummary,
+  ApiCourse,
+} from "@/types/api";
+import { AssessmentConfigurator } from "@/components/exams/assessment-configurator";
+import { AttemptReview } from "@/components/exams/attempt-review";
+import { ExamRunner } from "@/components/exams/exam-runner";
 import { Badge } from "@/components/ui/badge";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 
-interface QuizHistoryItem {
-  id: string;
-  title: string;
-  courseCode: string;
-  scorePercent: number;
-  questionsTotal: number;
-  questionsCorrect: number;
-  dateCompleted: string;
-}
-
-const mockQuizHistory: QuizHistoryItem[] = [
-  {
-    id: "quiz-1",
-    title: "DNA Repair Pathways & Mutagenesis",
-    courseCode: "BIO 210",
-    scorePercent: 92,
-    questionsTotal: 13,
-    questionsCorrect: 12,
-    dateCompleted: "Yesterday",
-  },
-  {
-    id: "quiz-2",
-    title: "Eigenvalues & Matrix Diagonalization",
-    courseCode: "MATH 302",
-    scorePercent: 78,
-    questionsTotal: 10,
-    questionsCorrect: 8,
-    dateCompleted: "Nov 14, 2026",
-  },
-  {
-    id: "quiz-3",
-    title: "Gradient Descent & Backprop Verification",
-    courseCode: "CS 480",
-    scorePercent: 85,
-    questionsTotal: 20,
-    questionsCorrect: 17,
-    dateCompleted: "Nov 11, 2026",
-  },
-  {
-    id: "quiz-4",
-    title: "Process Synchronization & Semaphore Mechanics",
-    courseCode: "CS 350",
-    scorePercent: 80,
-    questionsTotal: 15,
-    questionsCorrect: 12,
-    dateCompleted: "Nov 08, 2026",
-  },
-];
+type ViewMode =
+  | { type: "list" }
+  | { type: "generate" }
+  | { type: "history"; detail: ApiAssessmentDetail }
+  | { type: "exam"; attempt: ApiAssessmentAttemptActive }
+  | { type: "review"; report: ApiAssessmentAttemptDetail };
 
 export default function ExamsPage() {
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState(sampleCourses[0].code);
+  const [courses, setCourses] = useState<ApiCourse[]>([]);
+  const [assessments, setAssessments] = useState<ApiAssessmentSummary[]>([]);
+  const [selectedCourseFilter, setSelectedCourseFilter] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("course_id") || "";
+    }
+    return "";
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<ViewMode>({ type: "list" });
+
+  const loadData = useCallback(async (courseId?: string) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [courseList, assmtRes] = await Promise.all([
+        coursesApi.list(),
+        assessmentsApi.list(courseId || undefined),
+      ]);
+      setCourses(courseList);
+      setAssessments(assmtRes.items);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load assessments."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      coursesApi.list(),
+      assessmentsApi.list(selectedCourseFilter || undefined),
+    ])
+      .then(([courseList, assmtRes]) => {
+        if (!active) return;
+        setCourses(courseList);
+        setAssessments(assmtRes.items);
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load assessments."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedCourseFilter]);
+
+  const handleStartExam = async (assessmentId: string) => {
+    setActionLoadingId(assessmentId);
+    setError(null);
+    try {
+      const activeAttempt = await assessmentsApi.startOrResumeAttempt(assessmentId);
+      setView({ type: "exam", attempt: activeAttempt });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to start attempt.");
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleOpenHistory = async (assessmentId: string) => {
+    setActionLoadingId(assessmentId);
+    setError(null);
+    try {
+      const detail = await assessmentsApi.get(assessmentId);
+      setView({ type: "history", detail });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load attempt history."
+      );
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleOpenAttemptReport = async (attemptId: string) => {
+    setActionLoadingId(attemptId);
+    setError(null);
+    try {
+      const result = await assessmentsApi.getAttempt(attemptId);
+      if ("responses" in result) {
+        setView({ type: "review", report: result });
+      } else {
+        setView({ type: "exam", attempt: result });
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to open attempt.");
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleDeleteAssessment = async (assessmentId: string) => {
+    setActionLoadingId(assessmentId);
+    setError(null);
+    try {
+      await assessmentsApi.delete(assessmentId);
+      await loadData(selectedCourseFilter || undefined);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete assessment."
+      );
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  if (view.type === "exam") {
+    return (
+      <div className="pb-10">
+        <ExamRunner
+          attempt={view.attempt}
+          onSubmitted={(report) => {
+            void loadData(selectedCourseFilter || undefined);
+            setView({ type: "review", report });
+          }}
+          onExit={() => {
+            void loadData(selectedCourseFilter || undefined);
+            setView({ type: "list" });
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (view.type === "review") {
+    return (
+      <div className="pb-10">
+        <AttemptReview
+          report={view.report}
+          onBack={() => {
+            void loadData(selectedCourseFilter || undefined);
+            setView({ type: "list" });
+          }}
+          onRetake={(id) => void handleStartExam(id)}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Header and Quick Generate */}
+    <div className="space-y-6 pb-10">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">
-              Exams & Diagnostic Quizzes
-            </h1>
-            <Badge variant="warning" size="sm">
-              MATH 302 Midterm in 3 days
-            </Badge>
-          </div>
-          <p className="text-xs md:text-sm text-slate-500">
-            Simulate realistic exam scenarios generated directly from course readings and syllabi.
+          <h1 className="text-2xl font-bold text-slate-900">
+            AI Assessments & Exams
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Generate timed quizzes and diagnostic exams grounded in your uploaded course materials.
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          size="md"
-          icon={<Sparkles className="h-4 w-4" />}
-          onClick={() => setShowGenerateModal(true)}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {courses.length > 0 && (
+            <select
+              aria-label="Filter assessments by course"
+              value={selectedCourseFilter}
+              onChange={(e) => {
+                const cid = e.target.value;
+                setSelectedCourseFilter(cid);
+                void loadData(cid || undefined);
+              }}
+              className="h-9.5 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="">All Courses</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.code} — {c.title}
+                </option>
+              ))}
+            </select>
+          )}
+          {view.type !== "generate" && courses.length > 0 && (
+            <Button
+              onClick={() => setView({ type: "generate" })}
+              icon={<Plus className="h-4 w-4" />}
+            >
+              New Assessment
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
         >
-          Generate Practice Test
-        </Button>
-      </div>
-
-      {/* Upcoming Formal Exams Grid */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
-          Upcoming Scheduled Exams
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-amber-200/90 bg-linear-to-br from-amber-50/60 to-white p-5 shadow-xs">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <Badge variant="warning" size="md">
-                MATH 302
-              </Badge>
-              <span className="flex items-center gap-1 text-xs font-semibold text-amber-800">
-                <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
-                In 3 Days
-              </span>
-            </div>
-
-            <h4 className="text-base font-bold text-slate-900">
-              Exam 2: Eigenvalues, SVD & Projections
-            </h4>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Dr. Robert Vance • Covers Chapters 5 through 7
-            </p>
-
-            <div className="mt-4 pt-3 border-t border-amber-100/80">
-              <ProgressBar
-                value={76}
-                label="Course Readiness Score"
-                variant="amber"
-                size="sm"
-              />
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-indigo-200/90 bg-linear-to-br from-indigo-50/60 to-white p-5 shadow-xs">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <Badge variant="primary" size="md">
-                CS 480
-              </Badge>
-              <span className="flex items-center gap-1 text-xs font-semibold text-indigo-700">
-                <Calendar className="h-3.5 w-3.5 text-indigo-600" />
-                Nov 24, 2026
-              </span>
-            </div>
-
-            <h4 className="text-base font-bold text-slate-900">
-              Midterm: Deep Architectures & Optimization
-            </h4>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Prof. Sarah Jenkins • Transformers & Convolutional Networks
-            </p>
-
-            <div className="mt-4 pt-3 border-t border-indigo-100/80">
-              <ProgressBar
-                value={88}
-                label="Course Readiness Score"
-                variant="primary"
-                size="sm"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Quiz History Table */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">
-            Completed Diagnostic Quizzes
-          </h3>
-          <span className="text-xs text-slate-500">
-            Average Score: 83.8%
-          </span>
-        </div>
-
-        <div className="rounded-xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                <tr>
-                  <th className="py-3 px-4">Quiz Title</th>
-                  <th className="py-3 px-4">Course</th>
-                  <th className="py-3 px-4">Score</th>
-                  <th className="py-3 px-4">Correct / Total</th>
-                  <th className="py-3 px-4">Completed</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {mockQuizHistory.map((quiz) => (
-                  <tr
-                    key={quiz.id}
-                    className="hover:bg-slate-50/70 transition-colors"
-                  >
-                    <td className="py-3.5 px-4 font-semibold text-slate-900">
-                      {quiz.title}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <Badge variant="default" size="sm">
-                        {quiz.courseCode}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={`font-bold ${
-                          quiz.scorePercent >= 85
-                            ? "text-emerald-600"
-                            : "text-indigo-600"
-                        }`}
-                      >
-                        {quiz.scorePercent}%
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-500">
-                      {quiz.questionsCorrect} of {quiz.questionsTotal}
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-400">
-                      {quiz.dateCompleted}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      {/* Practice Test Generator Modal */}
-      {showGenerateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <Sparkles className="h-6 w-6" />
-            </div>
-
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900">
-                Generate Grounded Exam Simulation
-              </h3>
-              <p className="text-sm text-slate-500 mt-1 leading-relaxed">
-                EduMind AI constructs multiple-choice, free-response, and conceptual questions sampled from your parsed course materials.
-              </p>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Target Course
-                </label>
-                <select
-                  value={selectedCourse}
-                  onChange={(e) => setSelectedCourse(e.target.value)}
-                  className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-800"
-                >
-                  {sampleCourses.map((c) => (
-                    <option key={c.id} value={c.code}>
-                      {c.code} - {c.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="rounded-lg bg-indigo-50 border border-indigo-100 p-3 text-xs text-indigo-900">
-                <span className="font-semibold">Gemini API RAG Pipeline:</span> In Milestone 1, this will query <code className="font-mono text-indigo-800">POST /api/v1/exams/generate</code> to synthesize balanced question sets with verifiable answer keys.
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-2 gap-2">
-              <Button
-                variant="outline"
-                size="md"
-                onClick={() => setShowGenerateModal(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => setShowGenerateModal(false)}
-              >
-                Acknowledge Preview
-              </Button>
-            </div>
-          </div>
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
+          <span>{error}</span>
         </div>
       )}
+
+      {/* Generator View */}
+      {view.type === "generate" && (
+        <AssessmentConfigurator
+          courses={courses}
+          initialCourseId={selectedCourseFilter || undefined}
+          onGenerated={(created) => {
+            void loadData(selectedCourseFilter || undefined);
+            setView({ type: "history", detail: created });
+          }}
+          onCancel={() => setView({ type: "list" })}
+        />
+      )}
+
+      {/* Assessment Detail & Attempt History View */}
+      {view.type === "history" && (
+        <Card>
+          <CardHeader className="border-b border-slate-100 flex flex-row flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                {view.detail.course_code && (
+                  <Badge variant="primary" size="sm">
+                    {view.detail.course_code}
+                  </Badge>
+                )}
+                <Badge variant="neutral" size="sm">
+                  {view.detail.question_count} Questions
+                </Badge>
+                <Badge variant="info" size="sm">
+                  {view.detail.difficulty}
+                </Badge>
+              </div>
+              <CardTitle>{view.detail.title}</CardTitle>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setView({ type: "list" })}>
+                All Assessments
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => void handleStartExam(view.detail.id)}
+                disabled={actionLoadingId === view.detail.id}
+                icon={<Play className="h-3.5 w-3.5" />}
+              >
+                Start Attempt
+              </Button>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-6 space-y-5">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 mb-3">
+                Attempt History ({view.detail.attempts.length})
+              </h3>
+              {view.detail.attempts.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  No attempts recorded yet. Click &ldquo;Start Attempt&rdquo; to begin this assessment.
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {view.detail.attempts.map((att, idx) => (
+                    <div
+                      key={att.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-slate-900">
+                            Attempt #{view.detail.attempts.length - idx}
+                          </span>
+                          <Badge
+                            variant={
+                              att.status === "IN_PROGRESS"
+                                ? "warning"
+                                : att.status === "TIMED_OUT"
+                                ? "info"
+                                : "success"
+                            }
+                            size="sm"
+                          >
+                            {att.status === "IN_PROGRESS"
+                              ? "In Progress"
+                              : att.status === "TIMED_OUT"
+                              ? "Timed Out"
+                              : "Completed"}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          Started {new Date(att.started_at).toLocaleString()}
+                          {att.score_percent !== null &&
+                            ` · Score: ${att.score_percent.toFixed(1)}%`}
+                        </p>
+                      </div>
+
+                      <Button
+                        size="sm"
+                        variant={att.status === "IN_PROGRESS" ? "primary" : "outline"}
+                        onClick={() => void handleOpenAttemptReport(att.id)}
+                        disabled={actionLoadingId === att.id}
+                      >
+                        {att.status === "IN_PROGRESS" ? "Resume Exam" : "Review Answers"}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Assessment List */}
+      {isLoading ? (
+        <div className="flex items-center justify-center py-16 text-slate-500 gap-2 text-sm">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Loading your assessments...
+        </div>
+      ) : courses.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="No courses in your workspace yet"
+          description="Create or enroll in a course and upload study materials before generating grounded assessments."
+          action={
+            <Link href="/courses">
+              <Button>Go to My Courses</Button>
+            </Link>
+          }
+        />
+      ) : assessments.length === 0 && view.type === "list" ? (
+        <EmptyState
+          icon={FileCheck2}
+          title="No assessments generated yet"
+          description="Generate your first course-grounded quiz or timed practice exam to test comprehension and track weak topics."
+          action={
+            <Button
+              onClick={() => setView({ type: "generate" })}
+              icon={<Sparkles className="h-4 w-4" />}
+            >
+              Generate Your First Assessment
+            </Button>
+          }
+        />
+      ) : view.type === "list" ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {assessments.map((assmt) => (
+            <Card key={assmt.id} className="flex flex-col justify-between">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  {assmt.course_code ? (
+                    <Badge variant="primary" size="sm">
+                      {assmt.course_code}
+                    </Badge>
+                  ) : (
+                    <span />
+                  )}
+                  <Badge variant="neutral" size="sm">
+                    {assmt.difficulty}
+                  </Badge>
+                </div>
+                <CardTitle className="text-base line-clamp-2">{assmt.title}</CardTitle>
+              </CardHeader>
+
+              <CardContent className="p-5 pt-1 space-y-4">
+                <div className="flex flex-wrap gap-2 text-xs text-slate-600">
+                  <span>{assmt.question_count} questions</span>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" />
+                    {assmt.time_limit_minutes
+                      ? `${assmt.time_limit_minutes} min`
+                      : "Untimed"}
+                  </span>
+                  <span>·</span>
+                  <span>{assmt.attempts_count} attempts</span>
+                </div>
+
+                {assmt.best_score_percent !== null && (
+                  <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 flex items-center justify-between text-xs">
+                    <span className="text-slate-600">Best / Latest Score</span>
+                    <span className="font-bold text-slate-900">
+                      {assmt.best_score_percent.toFixed(1)}%
+                      {assmt.latest_score_percent !== null &&
+                        assmt.latest_score_percent !== assmt.best_score_percent &&
+                        ` (${assmt.latest_score_percent.toFixed(1)}%)`}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2 pt-1">
+                  <Button
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => void handleStartExam(assmt.id)}
+                    disabled={actionLoadingId === assmt.id}
+                    icon={<Play className="h-3.5 w-3.5" />}
+                  >
+                    {assmt.attempts_count > 0 ? "Take / Resume" : "Start Exam"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void handleOpenHistory(assmt.id)}
+                    disabled={actionLoadingId === assmt.id}
+                    title="Attempt History"
+                    icon={<History className="h-3.5 w-3.5" />}
+                  >
+                    History
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => void handleDeleteAssessment(assmt.id)}
+                    disabled={actionLoadingId === assmt.id}
+                    aria-label={`Delete ${assmt.title}`}
+                    icon={<Trash2 className="h-3.5 w-3.5 text-rose-500" />}
+                  >
+                    <span className="sr-only">Delete</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

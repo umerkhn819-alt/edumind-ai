@@ -63,6 +63,13 @@ class Document(Base, TimestampMixin):
         index=True,
         nullable=False,
     )
+    embedding_status: Mapped[str] = mapped_column(
+        String(50),
+        default="NOT_STARTED",
+        server_default="NOT_STARTED",
+        index=True,
+        nullable=False,
+    )
     page_count: Mapped[int | None] = mapped_column(
         Integer,
         nullable=True,

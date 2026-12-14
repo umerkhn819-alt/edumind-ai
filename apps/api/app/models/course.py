@@ -15,7 +15,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
+    from app.models.assessment import Assessment
     from app.models.document import Document
+    from app.models.learning import Flashcard, StudyPlan
+    from app.models.tutor import TutorConversation
     from app.models.user import User
 
 
@@ -61,6 +64,26 @@ class Course(Base, TimestampMixin):
     )
     documents: Mapped[list["Document"]] = relationship(
         "Document",
+        back_populates="course",
+        cascade="all, delete-orphan",
+    )
+    tutor_conversations: Mapped[list["TutorConversation"]] = relationship(
+        "TutorConversation",
+        back_populates="course",
+        cascade="all, delete-orphan",
+    )
+    assessments: Mapped[list["Assessment"]] = relationship(
+        "Assessment",
+        back_populates="course",
+        cascade="all, delete-orphan",
+    )
+    study_plans: Mapped[list["StudyPlan"]] = relationship(
+        "StudyPlan",
+        back_populates="course",
+        cascade="all, delete-orphan",
+    )
+    flashcards: Mapped[list["Flashcard"]] = relationship(
+        "Flashcard",
         back_populates="course",
         cascade="all, delete-orphan",
     )

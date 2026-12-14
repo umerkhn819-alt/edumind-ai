@@ -1,17 +1,78 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { BrainCircuit, Loader2, X } from "lucide-react";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
-import { X } from "lucide-react";
+import { useAuth } from "@/contexts/auth-context";
 
 interface AppShellProps {
   children: React.ReactNode;
 }
 
+const PUBLIC_ROUTES = new Set(["/login", "/register"]);
+
 export function AppShell({ children }: AppShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
+
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const isPublicRoute = PUBLIC_ROUTES.has(pathname);
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    if (!isAuthenticated && !isPublicRoute) {
+      const target =
+        pathname && pathname !== "/"
+          ? `/login?next=${encodeURIComponent(pathname)}`
+          : "/login";
+      router.replace(target);
+    } else if (isAuthenticated && isPublicRoute) {
+      router.replace("/");
+    }
+  }, [isAuthenticated, isLoading, isPublicRoute, pathname, router]);
+
+  if (isPublicRoute) {
+    if (isLoading || isAuthenticated) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+              <BrainCircuit className="h-5 w-5" />
+            </div>
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+              <span>Checking session...</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return <>{children}</>;
+  }
+
+  if (isLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+            <BrainCircuit className="h-5 w-5" />
+          </div>
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+            <span>Verifying your EduMind AI session...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-slate-50 font-sans text-slate-900 antialiased">
