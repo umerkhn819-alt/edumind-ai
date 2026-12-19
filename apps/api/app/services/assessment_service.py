@@ -876,6 +876,17 @@ def _grade_and_finalize_attempt(
     for r, q in zip(response_rows, assessment.questions, strict=True):
         r.question = q
 
+    # Update Bayesian Knowledge Tracing mastery states & time-series snapshots
+    from app.services import knowledge_tracing_service
+
+    knowledge_tracing_service.update_mastery_from_assessment(
+        db,
+        user_id=attempt.user_id,
+        course_id=assessment.course_id,
+        graded_items=list(zip(assessment.questions, response_rows, strict=True)),
+        recorded_at=now,
+    )
+
     return _build_attempt_detail_response(attempt)
 
 

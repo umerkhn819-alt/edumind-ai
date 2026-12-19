@@ -9,12 +9,14 @@ import {
   analyticsApi,
   coursesApi,
   flashcardsApi,
+  mlApi,
   plannerApi,
 } from "@/lib/api-client";
 import type {
   ApiAnalyticsOverview,
   ApiCourse,
   ApiFlashcard,
+  ApiMLOverview,
   ApiPlannerOverview,
   ApiUser,
 } from "@/types/api";
@@ -77,6 +79,13 @@ vi.mock("@/lib/api-client", async () => {
     analyticsApi: {
       overview: vi.fn(),
       dashboard: vi.fn(),
+    },
+    mlApi: {
+      overview: vi.fn(),
+      predictions: vi.fn(),
+      knowledgeTracing: vi.fn(),
+      simulate: vi.fn(),
+      retrain: vi.fn(),
     },
   };
 });
@@ -301,6 +310,73 @@ describe("Flashcards, Planner, Analytics, and Settings Flows", () => {
       recent_attempts: [],
     };
     vi.mocked(analyticsApi.overview).mockResolvedValue(analyticsData);
+    const mlOverview: ApiMLOverview = {
+      generated_at: "2026-12-14T12:00:00Z",
+      prediction: {
+        predicted_score_percent: 81.5,
+        lower_bound_percent: 72.0,
+        upper_bound_percent: 91.0,
+        pass_probability_percent: 88.0,
+        risk_level: "on_track",
+        score_velocity: 4.5,
+        readiness_baseline_percent: 79.0,
+        diagnostics: {
+          model_mode: "personal_trajectory",
+          model_name: "Online Personal Trajectory",
+          training_samples: 2,
+          student_attempts_count: 2,
+          min_samples_for_global_ml: 12,
+          validation_mae: null,
+          validation_rmse: null,
+          validation_r2: null,
+          classification_accuracy: null,
+          trained_at: null,
+          status_note: "Using personalized trajectory prior.",
+        },
+        feature_attributions: [],
+        course_predictions: [],
+        trajectory_series: [],
+      },
+      knowledge_tracing: {
+        concepts: [
+          {
+            id: "c-1",
+            course_id: "course-1",
+            course_code: "CS 401",
+            topic: "Byzantine Faults",
+            mastery_probability: 0.55,
+            decayed_mastery_probability: 0.5,
+            mastery_percent: 55.0,
+            decayed_mastery_percent: 50.0,
+            decay_delta_percent: 5.0,
+            confidence_score: 0.45,
+            evidence_count: 2,
+            correct_count: 1,
+            tutor_struggle_count: 2,
+            days_since_practiced: 2.0,
+            last_practiced_at: "2026-12-12T10:00:00Z",
+            last_source_event: "assessment",
+            recommended_difficulty: "medium",
+            status: "developing",
+          },
+        ],
+        timeline: [],
+        tracked_topics_count: 1,
+        average_mastery_percent: 78.5,
+        decaying_topics_count: 0,
+      },
+      adaptive_path: [],
+    };
+    vi.mocked(mlApi.overview).mockResolvedValue(mlOverview);
+    vi.mocked(mlApi.simulate).mockResolvedValue({
+      baseline_score_percent: 81.5,
+      simulated_score_percent: 85.0,
+      delta_points: 3.5,
+      baseline_pass_probability_percent: 88.0,
+      simulated_pass_probability_percent: 92.0,
+      model_mode: "personal_trajectory",
+      feature_changes: [],
+    });
     mockUpdateProfile.mockResolvedValue({
       ...TEST_USER,
       preferred_tutor_mode: "exam",

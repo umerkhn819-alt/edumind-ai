@@ -19,11 +19,13 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
-import { analyticsApi, coursesApi } from "@/lib/api-client";
-import type { ApiCourse, ApiDashboardOverview } from "@/types/api";
+import { analyticsApi, coursesApi, mlApi } from "@/lib/api-client";
+import type { ApiCourse, ApiDashboardOverview, ApiMLOverview } from "@/types/api";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { ApiCourseCard } from "@/components/courses/api-course-card";
 import { TutorLauncherCard } from "@/components/dashboard/tutor-card";
+import { ScoreTrajectoryChart } from "@/components/analytics/score-trajectory-chart";
+import { ActivityStackedChart } from "@/components/analytics/activity-stacked-chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,17 +35,23 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 export default function DashboardPage() {
   const { user } = useAuth();
   const [dashboard, setDashboard] = useState<ApiDashboardOverview | null>(null);
+  const [mlData, setMlData] = useState<ApiMLOverview | null>(null);
   const [courses, setCourses] = useState<ApiCourse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    Promise.all([analyticsApi.dashboard(), coursesApi.list()])
-      .then(([dashData, courseList]) => {
+    Promise.all([
+      analyticsApi.dashboard(),
+      coursesApi.list(),
+      mlApi.overview().catch(() => null),
+    ])
+      .then(([dashData, courseList, mlRes]) => {
         if (!active) return;
         setDashboard(dashData);
         setCourses(courseList);
+        setMlData(mlRes);
         setError(null);
       })
       .catch((err) => {
@@ -72,11 +80,6 @@ export default function DashboardPage() {
         dashboard.enrolled_courses_count === 1 ? "course" : "courses"
       } · ${dashboard.study_streak_days}-day streak`
     : `${courses.length} courses`;
-
-  const maxWeekly = Math.max(
-    1,
-    ...(dashboard?.weekly_activity.map((d) => d.total_actions) || [1])
-  );
 
   return (
     <div className="space-y-8 pb-10">
@@ -184,6 +187,20 @@ export default function DashboardPage() {
       <section aria-label="AI Academic Tutor Access">
         <TutorLauncherCard />
       </section>
+
+      {/* 3.5 Live ML Forecast & Activity Charts */}
+      {dashboard && mlData && (
+        <section
+          aria-label="Live ML Forecast and Activity"
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        >
+          <ScoreTrajectoryChart
+            points={mlData.prediction.trajectory_series}
+            compact
+          />
+          <ActivityStackedChart activity={dashboard.weekly_activity} />
+        </section>
+      )}
 
       {/* 4. Recommended Next Actions & Weak/Strong Topics */}
       {dashboard && (
@@ -462,36 +479,6 @@ export default function DashboardPage() {
                   ))}
                 </div>
               )}
-
-              <div className="pt-2 border-t border-slate-100">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                  7-Day Activity
-                </div>
-                <div className="grid grid-cols-7 gap-1.5 items-end h-14">
-                  {dashboard.weekly_activity.map((d) => (
-                    <div
-                      key={d.date}
-                      className="flex flex-col items-center gap-1"
-                      title={`${d.label}: ${d.total_actions} study actions`}
-                    >
-                      <div className="w-full bg-slate-100 rounded-sm h-9 flex items-end overflow-hidden">
-                        <div
-                          className="w-full bg-indigo-600 rounded-t-sm"
-                          style={{
-                            height: `${Math.max(
-                              d.total_actions > 0 ? 15 : 0,
-                              Math.round((d.total_actions / maxWeekly) * 100)
-                            )}%`,
-                          }}
-                        />
-                      </div>
-                      <span className="text-[10px] text-slate-500">
-                        {d.label.slice(0, 1)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </CardContent>
           </Card>
         </section>

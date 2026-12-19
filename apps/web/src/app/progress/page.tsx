@@ -1,21 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
   AlertTriangle,
   Award,
   BookOpen,
+  Brain,
   CheckCircle2,
   Flame,
   Layers,
   Loader2,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
-import { analyticsApi } from "@/lib/api-client";
-import type { ApiAnalyticsOverview } from "@/types/api";
+import { analyticsApi, coursesApi, mlApi } from "@/lib/api-client";
+import type {
+  ApiAnalyticsOverview,
+  ApiCourse,
+  ApiMLOverview,
+} from "@/types/api";
+import { ActivityStackedChart } from "@/components/analytics/activity-stacked-chart";
+import { AdaptivePathPanel } from "@/components/analytics/adaptive-path-panel";
+import { ConceptMasteryCharts } from "@/components/analytics/concept-mastery-charts";
+import { PerformancePredictionCard } from "@/components/analytics/performance-prediction-card";
+import { ScoreTrajectoryChart } from "@/components/analytics/score-trajectory-chart";
+import { WhatIfSimulator } from "@/components/analytics/what-if-simulator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,23 +33,56 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
 export default function ProgressPage() {
-  const [data, setData] = useState<ApiAnalyticsOverview | null>(null);
+  const [courses, setCourses] = useState<ApiCourse[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState("");
+  const [analytics, setAnalytics] = useState<ApiAnalyticsOverview | null>(null);
+  const [mlData, setMlData] = useState<ApiMLOverview | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRetraining, setIsRetraining] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const loadAll = useCallback(async (courseId?: string) => {
+    setError(null);
+    try {
+      const [overviewRes, mlRes, courseList] = await Promise.all([
+        analyticsApi.overview(),
+        mlApi.overview(courseId || undefined),
+        coursesApi.list(),
+      ]);
+      setAnalytics(overviewRes);
+      setMlData(mlRes);
+      setCourses(courseList);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to load ML learning intelligence."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
-    analyticsApi
-      .overview()
-      .then((res) => {
-        if (active) setData(res);
+    Promise.all([
+      analyticsApi.overview(),
+      mlApi.overview(selectedCourseId || undefined),
+      coursesApi.list(),
+    ])
+      .then(([overviewRes, mlRes, courseList]) => {
+        if (!active) return;
+        setAnalytics(overviewRes);
+        setMlData(mlRes);
+        setCourses(courseList);
+        setError(null);
       })
       .catch((err) => {
         if (active) {
           setError(
             err instanceof Error
               ? err.message
-              : "Failed to load learning analytics."
+              : "Failed to load ML learning intelligence."
           );
         }
       })
@@ -49,18 +92,33 @@ export default function ProgressPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [selectedCourseId]);
+
+  const handleRetrain = async () => {
+    setIsRetraining(true);
+    setError(null);
+    try {
+      await mlApi.retrain();
+      await loadAll(selectedCourseId || undefined);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to retrain ML model."
+      );
+    } finally {
+      setIsRetraining(false);
+    }
+  };
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20 text-slate-500 gap-2 text-sm">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        Computing live learning analytics...
+        <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+        Running Bayesian Knowledge Tracing & performance prediction models...
       </div>
     );
   }
 
-  if (error || !data) {
+  if (error || !analytics || !mlData) {
     return (
       <div
         role="alert"
@@ -72,20 +130,36 @@ export default function ProgressPage() {
     );
   }
 
-  const maxDailyActions = Math.max(
-    1,
-    ...data.weekly_activity.map((d) => d.total_actions)
-  );
+  const { prediction, knowledge_tracing, adaptive_path } = mlData;
 
   return (
     <div className="space-y-6 pb-10">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Learning Analytics & Progress
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Real-time performance metrics, explainable weak topic detection, and personalized study paths derived from your history.
-        </p>
+      {/* Header + Course Scope Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Adaptive Learning Intelligence
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Live ML performance forecasts, Bayesian Knowledge Tracing mastery timelines, and ZPD-calibrated study paths.
+          </p>
+        </div>
+
+        {courses.length > 0 && (
+          <select
+            aria-label="Filter ML intelligence by course"
+            value={selectedCourseId}
+            onChange={(e) => setSelectedCourseId(e.target.value)}
+            className="h-9.5 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <option value="">All Courses</option>
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.code} — {c.title}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Top KPI Cards */}
@@ -93,14 +167,17 @@ export default function ProgressPage() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <span>Overall Mastery</span>
-              <TrendingUp className="h-4 w-4 text-indigo-600" />
+              <span>BKT Avg Mastery</span>
+              <Brain className="h-4 w-4 text-purple-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">
-              {data.overall_progress_percent.toFixed(1)}%
+              {knowledge_tracing.tracked_topics_count > 0
+                ? `${knowledge_tracing.average_mastery_percent.toFixed(1)}%`
+                : `${analytics.overall_progress_percent.toFixed(1)}%`}
             </div>
             <div className="mt-1 text-xs text-slate-500">
-              {data.documents_indexed_count}/{data.documents_total_count} documents indexed
+              {knowledge_tracing.tracked_topics_count} tracked concepts ·{" "}
+              {knowledge_tracing.decaying_topics_count} decaying
             </div>
           </CardContent>
         </Card>
@@ -112,13 +189,13 @@ export default function ProgressPage() {
               <Award className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">
-              {data.average_score_percent !== null
-                ? `${data.average_score_percent.toFixed(1)}%`
+              {analytics.average_score_percent !== null
+                ? `${analytics.average_score_percent.toFixed(1)}%`
                 : "—"}
             </div>
             <div className="mt-1 text-xs text-slate-500">
-              Across {data.total_attempts} completed{" "}
-              {data.total_attempts === 1 ? "attempt" : "attempts"}
+              Across {analytics.total_attempts} completed{" "}
+              {analytics.total_attempts === 1 ? "attempt" : "attempts"}
             </div>
           </CardContent>
         </Card>
@@ -130,11 +207,11 @@ export default function ProgressPage() {
               <Flame className="h-4 w-4 text-amber-500" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">
-              {data.study_streak_days}{" "}
-              {data.study_streak_days === 1 ? "Day" : "Days"}
+              {analytics.study_streak_days}{" "}
+              {analytics.study_streak_days === 1 ? "Day" : "Days"}
             </div>
             <div className="mt-1 text-xs text-slate-500">
-              {data.tasks_completed_7d} tasks completed in last 7 days
+              {analytics.tasks_completed_7d} tasks done in 7 days
             </div>
           </CardContent>
         </Card>
@@ -142,260 +219,142 @@ export default function ProgressPage() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <span>Flashcard Retention</span>
-              <Layers className="h-4 w-4 text-purple-600" />
+              <span>FSRS Retention</span>
+              <Layers className="h-4 w-4 text-indigo-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">
-              {data.flashcard_reviews_7d} reviews
+              {analytics.flashcard_reviews_7d} reviews
             </div>
             <div className="mt-1 text-xs text-slate-500">
-              {data.flashcards_due} due of {data.flashcards_total} cards (last 7d)
+              {analytics.flashcards_due} due of {analytics.flashcards_total} cards
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* 7-Day Activity & Score Trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              7-Day Learning Activity Breakdown
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-5 pt-0 space-y-4">
-            <div className="grid grid-cols-7 gap-2 items-end h-40 pt-4">
-              {data.weekly_activity.map((day) => {
-                const heightPct = Math.round(
-                  (day.total_actions / maxDailyActions) * 100
-                );
-                return (
-                  <div
-                    key={day.date}
-                    className="flex flex-col items-center justify-end h-full gap-1.5"
-                    title={`${day.date}: ${day.assessments_submitted} exams, ${day.flashcard_reviews} reviews, ${day.tasks_completed} tasks, ${day.tutor_messages} tutor prompts`}
-                  >
-                    <span className="text-[11px] font-semibold text-slate-600">
-                      {day.total_actions}
-                    </span>
-                    <div className="w-full max-w-[34px] bg-slate-100 rounded-md h-24 flex items-end overflow-hidden">
-                      <div
-                        className="w-full bg-indigo-600 rounded-t-md transition-all"
-                        style={{ height: `${Math.max(day.total_actions > 0 ? 10 : 0, heightPct)}%` }}
-                      />
-                    </div>
-                    <span className="text-[11px] text-slate-500">{day.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-xs text-slate-500">
-              Counts submitted assessments, FSRS flashcard reviews, completed planner tasks, and AI Tutor prompts.
-            </p>
-          </CardContent>
-        </Card>
+      {/* 1. ML Performance Prediction + Feature Attribution */}
+      <PerformancePredictionCard
+        prediction={prediction}
+        onRetrain={() => void handleRetrain()}
+        isRetraining={isRetraining}
+      />
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Assessment Score Trend</CardTitle>
-          </CardHeader>
-          <CardContent className="p-5 pt-0">
-            {data.score_trend.length === 0 ? (
-              <p className="text-sm text-slate-500 py-8 text-center">
-                Complete your first assessment to see score progression over time.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {data.score_trend.slice(-6).map((pt) => (
-                  <div key={pt.attempt_id} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-slate-800 truncate pr-2">
-                        {pt.course_code ? `[${pt.course_code}] ` : ""}
-                        {pt.assessment_title}
-                      </span>
-                      <span className="text-slate-500 shrink-0">
-                        {new Date(pt.submitted_at).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <ProgressBar
-                      value={pt.score_percent}
-                      variant={
-                        pt.score_percent >= 75
-                          ? "emerald"
-                          : pt.score_percent >= 50
-                          ? "amber"
-                          : "primary"
-                      }
-                      size="sm"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+      {/* 2. Score Forecast Trajectory + Stacked Study Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ScoreTrajectoryChart points={prediction.trajectory_series} />
+        <ActivityStackedChart activity={analytics.weekly_activity} />
       </div>
 
-      {/* Weak vs Strong Topics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
-              Weak Topics Detected ({data.weak_topics.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-5 pt-0 space-y-3">
-            {data.weak_topics.length === 0 ? (
-              <p className="text-sm text-slate-500 py-4">
-                No weak topics flagged yet. Topics under 70% assessment accuracy or with repeated misunderstanding signals appear here.
-              </p>
-            ) : (
-              data.weak_topics.map((wt, idx) => (
-                <div
-                  key={`${wt.topic}-${idx}`}
-                  className="rounded-xl border border-amber-200 bg-amber-50/40 p-3.5 space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      {wt.course_code && (
-                        <Badge variant="primary" size="sm">
-                          {wt.course_code}
-                        </Badge>
-                      )}
-                      <span className="text-sm font-semibold text-slate-900">
-                        {wt.topic}
-                      </span>
-                    </div>
-                    <Badge
-                      variant={wt.severity === "high" ? "warning" : "info"}
-                      size="sm"
-                    >
-                      {wt.accuracy_percent.toFixed(0)}% accuracy
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-slate-600">{wt.reason}</p>
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="text-[11px] text-slate-500">
-                      {wt.recommended_action}
-                    </span>
-                    <Link
-                      href={wt.course_id ? `/tutor?course_id=${wt.course_id}` : "/tutor"}
-                    >
-                      <Button size="sm" variant="outline">
-                        Review
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+      {/* 3. BKT Concept Mastery Evolution LineChart & Competency Radar */}
+      <ConceptMasteryCharts knowledgeTracing={knowledge_tracing} />
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              Mastered Topics ({data.strong_topics.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-5 pt-0 space-y-3">
-            {data.strong_topics.length === 0 ? (
-              <p className="text-sm text-slate-500 py-4">
-                Topics scoring 75% or higher on assessments will appear here as verified strengths.
-              </p>
-            ) : (
-              data.strong_topics.map((st, idx) => (
-                <div
-                  key={`${st.topic}-${idx}`}
-                  className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 flex items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      {st.course_code && (
-                        <Badge variant="primary" size="sm">
-                          {st.course_code}
-                        </Badge>
-                      )}
-                      <span className="text-sm font-semibold text-slate-900">
-                        {st.topic}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600 mt-1">{st.reason}</p>
-                  </div>
-                  <Badge variant="success" size="sm">
-                    {st.accuracy_percent.toFixed(0)}%
-                  </Badge>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      {/* 4. Interactive What-If Score Simulator */}
+      <WhatIfSimulator
+        courseId={selectedCourseId || undefined}
+        initialMastery={
+          knowledge_tracing.tracked_topics_count > 0
+            ? knowledge_tracing.average_mastery_percent
+            : 65
+        }
+      />
 
-      {/* Personalized Learning Path */}
-      {data.recommendations.length > 0 && (
-        <Card className="border-indigo-100">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-indigo-600" />
-              Personalized Learning Path
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-5 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {data.recommendations.map((rec, idx) => (
-              <div
-                key={`${rec.category}-${idx}`}
-                className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      variant={
-                        rec.priority === "high"
-                          ? "warning"
-                          : rec.priority === "medium"
-                          ? "info"
-                          : "neutral"
-                      }
-                      size="sm"
-                    >
-                      {rec.priority} priority
-                    </Badge>
-                    {rec.course_code && (
-                      <Badge variant="primary" size="sm">
-                        {rec.course_code}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="text-sm font-semibold text-slate-900">
-                    {rec.title}
-                  </div>
-                  <p className="text-xs text-slate-600">{rec.description}</p>
-                </div>
-                <Link href={rec.action_href}>
-                  <Button size="sm" variant="outline" className="w-full">
-                    {rec.action_label}
-                  </Button>
-                </Link>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
+      {/* 5. ML-Ranked Adaptive Learning Path */}
+      <AdaptivePathPanel items={adaptive_path} />
 
-      {/* Course Progress Table */}
+      {/* 6. BKT Concept State Table */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Course-Wise Progress</CardTitle>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-indigo-600" />
+            Tracked Concepts & Decay Diagnostics ({knowledge_tracing.concepts.length})
+          </CardTitle>
         </CardHeader>
         <CardContent className="p-5 pt-0">
-          {data.course_progress.length === 0 ? (
+          {knowledge_tracing.concepts.length === 0 ? (
+            <p className="text-sm text-slate-500 py-4">
+              No concepts tracked yet. Complete assessments or review flashcards to initialize Bayesian Knowledge Tracing states.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {knowledge_tracing.concepts.map((c) => (
+                <div
+                  key={`${c.course_id}-${c.topic}`}
+                  className="rounded-xl border border-slate-200 p-4 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Badge variant="primary" size="sm">
+                        {c.course_code}
+                      </Badge>
+                      <span className="text-sm font-semibold text-slate-900 truncate">
+                        {c.topic}
+                      </span>
+                    </div>
+                    <Badge
+                      variant={
+                        c.status === "mastered"
+                          ? "success"
+                          : c.status === "decaying" || c.status === "at_risk"
+                          ? "warning"
+                          : "info"
+                      }
+                      size="sm"
+                    >
+                      {c.status === "mastered" ? (
+                        <CheckCircle2 className="h-3 w-3" />
+                      ) : (
+                        <AlertTriangle className="h-3 w-3" />
+                      )}
+                      {c.status}
+                    </Badge>
+                  </div>
+
+                  <ProgressBar
+                    value={c.decayed_mastery_percent}
+                    label={`Live BKT Mastery (${c.correct_count}/${c.evidence_count} correct · Conf ${Math.round(c.confidence_score * 100)}%)`}
+                    variant={
+                      c.decayed_mastery_percent >= 75
+                        ? "emerald"
+                        : c.decayed_mastery_percent >= 50
+                        ? "amber"
+                        : "primary"
+                    }
+                    size="sm"
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span>
+                      Peak: {c.mastery_percent.toFixed(0)}%
+                      {c.decay_delta_percent >= 1
+                        ? ` (−${c.decay_delta_percent.toFixed(0)}% decay)`
+                        : ""}
+                      {" · "}
+                      {c.days_since_practiced < 1
+                        ? "Practiced today"
+                        : `${c.days_since_practiced.toFixed(0)}d ago`}
+                    </span>
+                    <Badge variant="purple" size="sm">
+                      ZPD: {c.recommended_difficulty}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* 7. Course-Wise Prediction Summary */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Course-Wise Forecast & Mastery</CardTitle>
+        </CardHeader>
+        <CardContent className="p-5 pt-0">
+          {prediction.course_predictions.length === 0 ? (
             <EmptyState
               icon={BookOpen}
               title="No courses tracked yet"
-              description="Create or enroll in courses to track materials, assessments, flashcards, and planner completion."
+              description="Create or enroll in courses to track materials, assessments, flashcards, and ML forecasts."
               action={
                 <Link href="/courses">
                   <Button size="sm">Browse Courses</Button>
@@ -404,43 +363,46 @@ export default function ProgressPage() {
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.course_progress.map((cp) => (
+              {prediction.course_predictions.map((cp) => (
                 <div
                   key={cp.course_id}
                   className="rounded-xl border border-slate-200 p-4 space-y-3"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-start justify-between gap-2">
                     <div>
                       <Badge variant="primary" size="sm">
                         {cp.course_code}
                       </Badge>
                       <h3 className="text-sm font-bold text-slate-900 mt-1">
-                        {cp.title}
+                        {cp.course_title}
                       </h3>
                     </div>
-                    <span className="text-sm font-bold text-indigo-700">
-                      {cp.mastery_percent.toFixed(0)}%
-                    </span>
+                    <div className="text-right">
+                      <div className="text-xs text-slate-500">ML Forecast</div>
+                      <div className="text-lg font-bold text-indigo-700">
+                        {cp.predicted_score_percent !== null
+                          ? `${cp.predicted_score_percent.toFixed(1)}%`
+                          : "—"}
+                      </div>
+                    </div>
                   </div>
 
-                  <ProgressBar value={cp.mastery_percent} size="sm" showPercentage={false} />
+                  <ProgressBar
+                    value={cp.mean_concept_mastery_percent}
+                    label="Decayed BKT Mastery"
+                    size="sm"
+                  />
 
                   <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
                     <span>
-                      Docs: {cp.indexed_documents_count}/{cp.documents_count} ready
-                    </span>
-                    <span>
-                      Quiz avg:{" "}
-                      {cp.average_score_percent !== null
-                        ? `${cp.average_score_percent.toFixed(1)}%`
+                      Pass Prob:{" "}
+                      {cp.pass_probability_percent !== null
+                        ? `${cp.pass_probability_percent.toFixed(0)}%`
                         : "—"}
                     </span>
-                    <span>
-                      Flashcards: {cp.flashcards_total} ({cp.flashcards_due} due)
-                    </span>
-                    <span>
-                      Tasks: {cp.tasks_completed}/{cp.tasks_total} done
-                    </span>
+                    <span>Attempts: {cp.attempts_count}</span>
+                    <span>Retention: {cp.flashcard_retention_percent.toFixed(0)}%</span>
+                    <span>Tasks: {cp.task_completion_percent.toFixed(0)}%</span>
                   </div>
                 </div>
               ))}

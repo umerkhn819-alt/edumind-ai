@@ -13,6 +13,11 @@ from app.models.learning import (
     StudyPlan,
     StudyTask,
 )
+from app.models.ml import (
+    ConceptMasterySnapshot,
+    ConceptMasteryState,
+    MLModelSnapshot,
+)
 from app.models.tutor import TutorConversation, TutorMessage
 from app.models.user import User
 
@@ -22,12 +27,15 @@ __all__ = [
     "AssessmentQuestion",
     "AssessmentResponseItem",
     "Base",
+    "ConceptMasterySnapshot",
+    "ConceptMasteryState",
     "Course",
     "Document",
     "DocumentChunk",
     "Enrollment",
     "Flashcard",
     "FlashcardReviewLog",
+    "MLModelSnapshot",
     "ProcessingJob",
     "StudyPlan",
     "StudyTask",

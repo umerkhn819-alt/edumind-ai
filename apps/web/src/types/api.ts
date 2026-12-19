@@ -524,3 +524,170 @@ export interface ApiDashboardOverview {
   recent_conversations: ApiRecentTutorConversation[];
   weekly_activity: ApiStudyActivityDay[];
 }
+
+export type MLModelMode =
+  | "cold_start"
+  | "personal_trajectory"
+  | "sklearn_hybrid";
+export type MLRiskLevel =
+  | "on_track"
+  | "borderline"
+  | "at_risk"
+  | "insufficient_data";
+export type RecommendedDifficulty = "easy" | "medium" | "hard";
+
+export interface ApiFeatureAttribution {
+  feature: string;
+  label: string;
+  current_value: number;
+  display_value: string;
+  impact_points: number;
+  direction: "positive" | "negative" | "neutral";
+}
+
+export interface ApiMLModelDiagnostics {
+  model_mode: MLModelMode;
+  model_name: string;
+  training_samples: number;
+  student_attempts_count: number;
+  min_samples_for_global_ml: number;
+  validation_mae: number | null;
+  validation_rmse: number | null;
+  validation_r2: number | null;
+  classification_accuracy: number | null;
+  trained_at: string | null;
+  status_note: string;
+}
+
+export interface ApiCoursePrediction {
+  course_id: string;
+  course_code: string;
+  course_title: string;
+  predicted_score_percent: number | null;
+  lower_bound_percent: number | null;
+  upper_bound_percent: number | null;
+  pass_probability_percent: number | null;
+  risk_level: MLRiskLevel;
+  mean_concept_mastery_percent: number;
+  attempts_count: number;
+  prior_avg_score_percent: number | null;
+  score_velocity: number;
+  flashcard_retention_percent: number;
+  task_completion_percent: number;
+  recommended_difficulty: RecommendedDifficulty;
+}
+
+export interface ApiScoreTrajectoryPoint {
+  label: string;
+  timestamp: string;
+  course_code: string | null;
+  actual_score: number | null;
+  predicted_score: number | null;
+  lower_bound: number | null;
+  upper_bound: number | null;
+  is_forecast: boolean;
+}
+
+export interface ApiPerformancePrediction {
+  predicted_score_percent: number | null;
+  lower_bound_percent: number | null;
+  upper_bound_percent: number | null;
+  pass_probability_percent: number | null;
+  risk_level: MLRiskLevel;
+  score_velocity: number;
+  readiness_baseline_percent: number;
+  diagnostics: ApiMLModelDiagnostics;
+  feature_attributions: ApiFeatureAttribution[];
+  course_predictions: ApiCoursePrediction[];
+  trajectory_series: ApiScoreTrajectoryPoint[];
+}
+
+export interface ApiConceptMasteryItem {
+  id: string | null;
+  course_id: string;
+  course_code: string;
+  topic: string;
+  mastery_probability: number;
+  decayed_mastery_probability: number;
+  mastery_percent: number;
+  decayed_mastery_percent: number;
+  decay_delta_percent: number;
+  confidence_score: number;
+  evidence_count: number;
+  correct_count: number;
+  tutor_struggle_count: number;
+  days_since_practiced: number;
+  last_practiced_at: string;
+  last_source_event: string;
+  recommended_difficulty: RecommendedDifficulty;
+  status: "mastered" | "developing" | "at_risk" | "decaying";
+}
+
+export interface ApiConceptTimelinePoint {
+  topic: string;
+  course_id: string;
+  course_code: string;
+  mastery_percent: number;
+  decayed_mastery_percent: number;
+  evidence_count: number;
+  source_event: string;
+  recorded_at: string;
+}
+
+export interface ApiKnowledgeTracing {
+  concepts: ApiConceptMasteryItem[];
+  timeline: ApiConceptTimelinePoint[];
+  tracked_topics_count: number;
+  average_mastery_percent: number;
+  decaying_topics_count: number;
+}
+
+export interface ApiAdaptivePathItem {
+  rank: number;
+  urgency_score: number;
+  expected_gain_points: number;
+  priority: "high" | "medium" | "low";
+  category: "assessment" | "flashcards" | "revision" | "planner";
+  title: string;
+  rationale: string;
+  course_id: string | null;
+  course_code: string | null;
+  topic: string | null;
+  recommended_difficulty: RecommendedDifficulty | null;
+  page_hint: string | null;
+  action_href: string;
+  action_label: string;
+  suggested_task_title: string | null;
+}
+
+export interface WhatIfSimulationPayload {
+  course_id?: string | null;
+  target_consistency_days_14d: number;
+  target_task_completion_percent: number;
+  target_flashcard_retention_percent: number;
+  target_concept_mastery_percent: number;
+  assessment_difficulty: "easy" | "medium" | "hard" | "mixed";
+}
+
+export interface ApiWhatIfSimulationResponse {
+  baseline_score_percent: number | null;
+  simulated_score_percent: number;
+  delta_points: number;
+  baseline_pass_probability_percent: number | null;
+  simulated_pass_probability_percent: number;
+  model_mode: MLModelMode;
+  feature_changes: ApiFeatureAttribution[];
+}
+
+export interface ApiMLOverview {
+  prediction: ApiPerformancePrediction;
+  knowledge_tracing: ApiKnowledgeTracing;
+  adaptive_path: ApiAdaptivePathItem[];
+  generated_at: string;
+}
+
+export interface ApiRetrainResponse {
+  trained: boolean;
+  message: string;
+  diagnostics: ApiMLModelDiagnostics;
+}

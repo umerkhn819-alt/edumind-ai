@@ -1,6 +1,7 @@
 """Business logic and domain service layer."""
 
 from app.services import (
+    adaptive_path_service,
     ai_providers,
     analytics_service,
     assessment_service,
@@ -11,7 +12,10 @@ from app.services import (
     embedding_service,
     file_validation,
     flashcard_service,
+    knowledge_tracing_service,
+    ml_feature_service,
     parsers,
+    performance_predictor_service,
     planner_service,
     retrieval_service,
     storage_service,
@@ -19,6 +23,7 @@ from app.services import (
 )
 
 __all__ = [
+    "adaptive_path_service",
     "ai_providers",
     "analytics_service",
     "assessment_service",
@@ -29,7 +34,10 @@ __all__ = [
     "embedding_service",
     "file_validation",
     "flashcard_service",
+    "knowledge_tracing_service",
+    "ml_feature_service",
     "parsers",
+    "performance_predictor_service",
     "planner_service",
     "retrieval_service",
     "storage_service",

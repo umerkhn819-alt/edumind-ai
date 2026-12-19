@@ -9,6 +9,7 @@ from app.api.v1.endpoints import (
     enrollments,
     flashcards,
     health,
+    ml,
     planner,
     tutor,
 )
@@ -30,3 +31,4 @@ api_router.include_router(
     flashcards.router, prefix="/flashcards", tags=["Flashcards"]
 )
 api_router.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
+api_router.include_router(ml.router, prefix="/ml", tags=["Adaptive Learning ML"])

@@ -598,4 +598,14 @@ def _persist_turn(
     db.refresh(user_msg)
     db.refresh(assistant_msg)
     db.refresh(conv)
+
+    from app.services import knowledge_tracing_service
+
+    knowledge_tracing_service.record_tutor_struggle_signal(
+        db,
+        user_id=conv.user_id,
+        course_id=conv.course_id,
+        query_text=question,
+        recorded_at=now,
+    )
     return user_msg, assistant_msg

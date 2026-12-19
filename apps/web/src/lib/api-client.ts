@@ -17,13 +17,18 @@ import type {
   ApiFlashcard,
   ApiFlashcardListResponse,
   ApiFlashcardReviewResponse,
+  ApiKnowledgeTracing,
+  ApiMLOverview,
+  ApiPerformancePrediction,
   ApiPlannerOverview,
+  ApiRetrainResponse,
   ApiStudyPlan,
   ApiStudyTask,
   ApiTutorConversation,
   ApiTutorConversationDetail,
   ApiTutorMessage,
   ApiUser,
+  ApiWhatIfSimulationResponse,
   AssessmentGeneratePayload,
   AuthResponse,
   CourseCreatePayload,
@@ -32,6 +37,7 @@ import type {
   TaskStatus,
   TutorMode,
   UserPreferencesUpdatePayload,
+  WhatIfSimulationPayload,
 } from "@/types/api";
 
 const API_BASE_URL = (
@@ -846,6 +852,52 @@ export const analyticsApi = {
   dashboard: (): Promise<ApiDashboardOverview> => {
     return apiRequest<ApiDashboardOverview>("/api/v1/analytics/dashboard", {
       method: "GET",
+    });
+  },
+};
+
+export const mlApi = {
+  overview: (courseId?: string): Promise<ApiMLOverview> => {
+    const q = courseId ? `?course_id=${encodeURIComponent(courseId)}` : "";
+    return apiRequest<ApiMLOverview>(`/api/v1/ml/overview${q}`, {
+      method: "GET",
+    });
+  },
+
+  predictions: (courseId?: string): Promise<ApiPerformancePrediction> => {
+    const q = courseId ? `?course_id=${encodeURIComponent(courseId)}` : "";
+    return apiRequest<ApiPerformancePrediction>(
+      `/api/v1/ml/predictions${q}`,
+      { method: "GET" }
+    );
+  },
+
+  knowledgeTracing: (params?: {
+    courseId?: string;
+    topic?: string;
+  }): Promise<ApiKnowledgeTracing> => {
+    const search = new URLSearchParams();
+    if (params?.courseId) search.set("course_id", params.courseId);
+    if (params?.topic) search.set("topic", params.topic);
+    const qs = search.toString();
+    return apiRequest<ApiKnowledgeTracing>(
+      `/api/v1/ml/knowledge-tracing${qs ? `?${qs}` : ""}`,
+      { method: "GET" }
+    );
+  },
+
+  simulate: (
+    payload: WhatIfSimulationPayload
+  ): Promise<ApiWhatIfSimulationResponse> => {
+    return apiRequest<ApiWhatIfSimulationResponse>("/api/v1/ml/simulate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  retrain: (): Promise<ApiRetrainResponse> => {
+    return apiRequest<ApiRetrainResponse>("/api/v1/ml/retrain", {
+      method: "POST",
     });
   },
 };

@@ -248,6 +248,24 @@ def review_flashcard(
     db.commit()
     db.refresh(flashcard)
 
+    from app.services import knowledge_tracing_service
+
+    stability_val = (
+        float(flashcard.fsrs_state_json["stability"])
+        if isinstance(flashcard.fsrs_state_json, dict)
+        and flashcard.fsrs_state_json.get("stability") is not None
+        else None
+    )
+    knowledge_tracing_service.update_mastery_from_flashcard(
+        db,
+        user_id=user_id,
+        course_id=flashcard.course_id,
+        topic=flashcard.topic,
+        rating=payload.rating,
+        stability_days=stability_val,
+        recorded_at=now,
+    )
+
     return FlashcardReviewResponse(
         flashcard=_serialize_flashcard(
             flashcard, course_code=course.code, now=now

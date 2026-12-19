@@ -7,6 +7,7 @@ from app.api.v1.endpoints import (
     enrollments,
     flashcards,
     health,
+    ml,
     planner,
     tutor,
 )
@@ -20,6 +21,7 @@ __all__ = [
     "enrollments",
     "flashcards",
     "health",
+    "ml",
     "planner",
     "tutor",
 ]
