@@ -1,3 +1,24 @@
+# Production on Vercel
+
+The live projects in umerkhn819-alts-projects are separate CLI deployments.
+Git pushes do not publish changes. Run each pair from the repository root
+using the Vercel account that owns both projects. Release the API first.
+
+```powershell
+vercel link --cwd apps/api --project edumind-ai-api --yes
+vercel deploy --cwd apps/api --prod
+vercel link --cwd apps/web --project edumind-ai-web --yes
+vercel deploy --cwd apps/web --prod
+```
+
+The API project holds the database, R2, Gemini and signing secrets in its
+production environment. Keep the signing key stable. The web project sets
+API_ORIGIN to https://edumind-ai-api-kappa.vercel.app and enables Corepack.
+Both vercel.json files configure a 4 MiB document limit for Vercel.
+Check https://edumind-ai-web-theta.vercel.app/api/v1/health after deploying.
+Run migrations separately as described below when the schema changes.
+Render is an alternative backend and is not used by the live deployment.
+
 # Deploy EduMind AI
 
 Use one reviewed Git revision for both services. Check `git status --short` first.

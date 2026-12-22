@@ -24,7 +24,8 @@ interface UploadDocumentModalProps {
 }
 
 const ACCEPTED_EXTENSIONS = new Set([".pdf", ".pptx", ".docx"]);
-const MAX_CLIENT_BYTES = 25 * 1024 * 1024;
+const MAX_UPLOAD_MB = process.env.NEXT_PUBLIC_UPLOAD_LIMIT_MB === "4" ? 4 : 25;
+const MAX_CLIENT_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 
 function getFileExtension(name: string): string {
   const idx = name.lastIndexOf(".");
@@ -107,7 +108,7 @@ function UploadDocumentModalContent({
       return;
     }
     if (file.size > MAX_CLIENT_BYTES) {
-      setErrorMessage("File exceeds the 25 MB upload limit.");
+      setErrorMessage(`File exceeds the ${MAX_UPLOAD_MB} MB upload limit.`);
       setSelectedFile(null);
       return;
     }
@@ -180,7 +181,7 @@ function UploadDocumentModalContent({
                 Upload Course Document
               </h3>
               <p className="text-xs text-slate-500">
-                Supported formats: PDF, PPTX, and DOCX (up to 25 MB)
+                Supported formats: PDF, PPTX, and DOCX (up to {MAX_UPLOAD_MB} MB)
               </p>
             </div>
           </div>

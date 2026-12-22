@@ -1,0 +1,1 @@
+{"framework":"nextjs","build":{"env":{"NEXT_PUBLIC_UPLOAD_LIMIT_MB":"4"}}}

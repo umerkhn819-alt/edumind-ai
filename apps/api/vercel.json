@@ -1,0 +1,1 @@
+{"framework":"fastapi","env":{"ENVIRONMENT":"production","DEBUG":"false","CORS_ORIGINS":"[]","COOKIE_SECURE":"true","MAX_UPLOAD_SIZE_BYTES":"4194304"},"functions":{"app/main.py":{"maxDuration":300}}}
