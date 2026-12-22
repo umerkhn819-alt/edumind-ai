@@ -37,16 +37,16 @@ export function ScoreTrajectoryChart({
       <CardHeader className={compact ? "pb-2" : "pb-3"}>
         <CardTitle className="text-base flex items-center gap-2">
           <TrendingUp className="h-4 w-4 text-indigo-600" />
-          Score History & ML Forecast Trajectory
+          Score History & Forecast
         </CardTitle>
         <CardDescription>
-          Actual graded scores linked to the predicted next assessment with 95% confidence interval.
+          Your past quiz scores alongside your estimated score range for the next assessment.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-5 pt-0">
         {chartData.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-10 px-4 text-center text-xs text-slate-500">
-            No graded assessments yet. Complete a quiz in Exams & Quizzes to plot your score trajectory and ML forecast.
+            No completed quizzes yet. Take a quiz in Exams & Quizzes to see your score trend and forecast.
           </div>
         ) : (
           <div className={compact ? "h-52 w-full" : "h-72 w-full"}>
@@ -86,8 +86,8 @@ export function ScoreTrajectoryChart({
                 />
                 <Tooltip
                   formatter={(value: unknown, name: unknown) => {
-                    if (name === "Confidence Band" && Array.isArray(value)) {
-                      return [`${Number(value[0]).toFixed(1)}% – ${Number(value[1]).toFixed(1)}%`, "95% CI"];
+                    if (name === "Estimated Score Range" && Array.isArray(value)) {
+                      return [`${Number(value[0]).toFixed(1)}% – ${Number(value[1]).toFixed(1)}%`, "Score Range"];
                     }
                     if (typeof value === "number") {
                       return [`${value.toFixed(1)}%`, String(name)];
@@ -114,7 +114,7 @@ export function ScoreTrajectoryChart({
                 <Area
                   type="monotone"
                   dataKey="bandRange"
-                  name="Confidence Band"
+                  name="Estimated Score Range"
                   fill="#a855f7"
                   fillOpacity={0.14}
                   stroke="none"
@@ -123,7 +123,7 @@ export function ScoreTrajectoryChart({
                 <Line
                   type="monotone"
                   dataKey="predicted_score"
-                  name="ML Forecast"
+                  name="Forecast"
                   stroke="#9333ea"
                   strokeWidth={2.5}
                   strokeDasharray="6 4"

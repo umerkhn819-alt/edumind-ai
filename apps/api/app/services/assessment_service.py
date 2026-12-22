@@ -270,7 +270,7 @@ def generate_assessment(
     if not llm_provider.is_configured():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Gemini API key is not configured on this server.",
+            detail="Question generation is temporarily unavailable. Please try again later.",
         )
 
     chunks = _gather_source_chunks(

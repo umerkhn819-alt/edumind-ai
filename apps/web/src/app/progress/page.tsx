@@ -113,7 +113,7 @@ export default function ProgressPage() {
     return (
       <div className="flex items-center justify-center py-20 text-slate-500 gap-2 text-sm">
         <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
-        Running Bayesian Knowledge Tracing & performance prediction models...
+        Loading your progress and forecast...
       </div>
     );
   }
@@ -138,16 +138,16 @@ export default function ProgressPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Adaptive Learning Intelligence
+            Progress & Insights
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Live ML performance forecasts, Bayesian Knowledge Tracing mastery timelines, and ZPD-calibrated study paths.
+            Track your topic mastery over time, see your performance forecast, and follow your personalized study plan.
           </p>
         </div>
 
         {courses.length > 0 && (
           <select
-            aria-label="Filter ML intelligence by course"
+            aria-label="Filter progress by course"
             value={selectedCourseId}
             onChange={(e) => setSelectedCourseId(e.target.value)}
             className="h-9.5 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -167,7 +167,7 @@ export default function ProgressPage() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <span>BKT Avg Mastery</span>
+              <span>Topic Mastery</span>
               <Brain className="h-4 w-4 text-purple-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">
@@ -176,8 +176,8 @@ export default function ProgressPage() {
                 : `${analytics.overall_progress_percent.toFixed(1)}%`}
             </div>
             <div className="mt-1 text-xs text-slate-500">
-              {knowledge_tracing.tracked_topics_count} tracked concepts ·{" "}
-              {knowledge_tracing.decaying_topics_count} decaying
+              {knowledge_tracing.tracked_topics_count} topics tracked ·{" "}
+              {knowledge_tracing.decaying_topics_count} due for review
             </div>
           </CardContent>
         </Card>
@@ -219,7 +219,7 @@ export default function ProgressPage() {
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <span>FSRS Retention</span>
+              <span>Smart Reviews</span>
               <Layers className="h-4 w-4 text-indigo-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">
@@ -266,13 +266,13 @@ export default function ProgressPage() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-indigo-600" />
-            Tracked Concepts & Decay Diagnostics ({knowledge_tracing.concepts.length})
+            Topic Mastery & Review Alerts ({knowledge_tracing.concepts.length})
           </CardTitle>
         </CardHeader>
         <CardContent className="p-5 pt-0">
           {knowledge_tracing.concepts.length === 0 ? (
             <p className="text-sm text-slate-500 py-4">
-              No concepts tracked yet. Complete assessments or review flashcards to initialize Bayesian Knowledge Tracing states.
+              No topics tracked yet. Complete a quiz or review flashcards to start tracking your mastery.
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -311,7 +311,7 @@ export default function ProgressPage() {
 
                   <ProgressBar
                     value={c.decayed_mastery_percent}
-                    label={`Live BKT Mastery (${c.correct_count}/${c.evidence_count} correct · Conf ${Math.round(c.confidence_score * 100)}%)`}
+                    label={`Current Mastery (${c.correct_count}/${c.evidence_count} correct)`}
                     variant={
                       c.decayed_mastery_percent >= 75
                         ? "emerald"
@@ -326,7 +326,7 @@ export default function ProgressPage() {
                     <span>
                       Peak: {c.mastery_percent.toFixed(0)}%
                       {c.decay_delta_percent >= 1
-                        ? ` (−${c.decay_delta_percent.toFixed(0)}% decay)`
+                        ? ` (−${c.decay_delta_percent.toFixed(0)}% since peak)`
                         : ""}
                       {" · "}
                       {c.days_since_practiced < 1
@@ -334,7 +334,7 @@ export default function ProgressPage() {
                         : `${c.days_since_practiced.toFixed(0)}d ago`}
                     </span>
                     <Badge variant="purple" size="sm">
-                      ZPD: {c.recommended_difficulty}
+                      Recommended: {c.recommended_difficulty}
                     </Badge>
                   </div>
                 </div>
@@ -347,14 +347,14 @@ export default function ProgressPage() {
       {/* 7. Course-Wise Prediction Summary */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Course-Wise Forecast & Mastery</CardTitle>
+          <CardTitle className="text-base">Course Forecast & Mastery</CardTitle>
         </CardHeader>
         <CardContent className="p-5 pt-0">
           {prediction.course_predictions.length === 0 ? (
             <EmptyState
               icon={BookOpen}
               title="No courses tracked yet"
-              description="Create or enroll in courses to track materials, assessments, flashcards, and ML forecasts."
+              description="Create or join a course to track your study materials, quizzes, flashcards, and score forecast."
               action={
                 <Link href="/courses">
                   <Button size="sm">Browse Courses</Button>
@@ -378,7 +378,7 @@ export default function ProgressPage() {
                       </h3>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs text-slate-500">ML Forecast</div>
+                      <div className="text-xs text-slate-500">Forecast</div>
                       <div className="text-lg font-bold text-indigo-700">
                         {cp.predicted_score_percent !== null
                           ? `${cp.predicted_score_percent.toFixed(1)}%`
@@ -389,7 +389,7 @@ export default function ProgressPage() {
 
                   <ProgressBar
                     value={cp.mean_concept_mastery_percent}
-                    label="Decayed BKT Mastery"
+                    label="Topic Mastery"
                     size="sm"
                   />
 

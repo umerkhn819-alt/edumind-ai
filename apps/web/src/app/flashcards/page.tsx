@@ -252,10 +252,10 @@ export default function FlashcardsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Flashcards & Spaced Repetition
+            Flashcards
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Review course concepts scheduled by FSRS memory intervals or generate new cards from your study materials.
+            Review concepts on a smart schedule or create cards directly from your course materials.
           </p>
         </div>
 
@@ -559,8 +559,8 @@ export default function FlashcardsPage() {
           title={dueOnly ? "No flashcards due right now" : "No flashcards yet"}
           description={
             dueOnly
-              ? "All scheduled FSRS reviews are caught up. Uncheck the due filter to inspect your full deck."
-              : "Generate AI flashcards grounded in your documents or create cards manually."
+              ? "You're all caught up on your scheduled reviews. Turn off the filter to view all cards."
+              : "Generate flashcards from your course materials or create cards manually."
           }
           action={
             !dueOnly ? (

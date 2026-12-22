@@ -111,7 +111,7 @@ def embed_document_chunks(
             db,
             document_id=document.id,
             job_id=job.id,
-            reason=f"Unexpected embedding error ({exc.__class__.__name__}). Please retry.",
+            reason="We couldn't finish understanding this file right now. Please try again.",
         )
 
 
@@ -180,21 +180,20 @@ def queue_document_embedding(
     if document.course.owner_id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the course owner can generate embeddings for this document.",
+            detail="Only the course owner can prepare this document for the Study Assistant.",
         )
 
     if document.processing_status != "COMPLETED":
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Document text extraction must complete before generating embeddings.",
+            detail="Please wait for document preparation to finish first.",
         )
 
     if not embedding_provider.is_configured():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
-                "Gemini API key is not configured on this server. "
-                "Set GEMINI_API_KEY to enable vector embeddings."
+                "The Study Assistant is temporarily unavailable. Please try again later."
             ),
         )
 
@@ -205,7 +204,7 @@ def queue_document_embedding(
     if document.embedding_status == EMBED_PROCESSING or active_embed:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Embedding generation is already in progress for this document.",
+            detail="This document is already being prepared for the Study Assistant.",
         )
 
     job = ProcessingJob(
@@ -242,14 +241,13 @@ def queue_course_embeddings(
     if course.owner_id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the course owner can generate embeddings for this course.",
+            detail="Only the course owner can prepare materials for this course.",
         )
     if not embedding_provider.is_configured():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
-                "Gemini API key is not configured on this server. "
-                "Set GEMINI_API_KEY to enable vector embeddings."
+                "The Study Assistant is temporarily unavailable. Please try again later."
             ),
         )
 

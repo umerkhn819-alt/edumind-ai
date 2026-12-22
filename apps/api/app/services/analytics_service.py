@@ -330,7 +330,7 @@ def _gather_learning_snapshot(db: Session, *, user_id: uuid.UUID) -> dict[str, A
 
         reason = f"{acc:.0f}% accuracy across {q_count} graded question{'s' if q_count != 1 else ''}"
         if tutor_q > 0:
-            reason += f" and {tutor_q} related AI Tutor question{'s' if tutor_q != 1 else ''}"
+            reason += f" and {tutor_q} related Study Assistant question{'s' if tutor_q != 1 else ''}"
 
         if acc < 70.0:
             severity = "high" if (acc < 50.0 or tutor_q >= 2) else "medium"
@@ -358,7 +358,7 @@ def _gather_learning_snapshot(db: Session, *, user_id: uuid.UUID) -> dict[str, A
                     tutor_question_count=tutor_q,
                     severity="strong",
                     reason=reason,
-                    recommended_action="Maintain mastery with periodic spaced-repetition reviews.",
+                    recommended_action="Keep it fresh with periodic smart reviews.",
                 )
             )
 
@@ -393,14 +393,14 @@ def _gather_learning_snapshot(db: Session, *, user_id: uuid.UUID) -> dict[str, A
                 title=f"Revisit '{wt.topic}' ({wt.course_code or 'Course'})",
                 description=(
                     f"{wt.reason}. "
-                    + (f"Review {page_hint} first." if page_hint else "Ask the AI Tutor for a breakdown.")
+                    + (f"Review {page_hint} first." if page_hint else "Ask the Study Assistant for a clear explanation.")
                 ),
                 course_id=wt.course_id,
                 course_code=wt.course_code,
                 document_id=doc_uuid,
                 page_hint=page_hint,
                 action_href=f"/tutor?course_id={wt.course_id}" if wt.course_id else "/tutor",
-                action_label="Explain with AI Tutor",
+                action_label="Ask Study Assistant",
             )
         )
 
@@ -411,7 +411,7 @@ def _gather_learning_snapshot(db: Session, *, user_id: uuid.UUID) -> dict[str, A
                 priority="high" if total_due_fc >= 5 else "medium",
                 category="flashcards",
                 title=f"Complete {total_due_fc} due flashcard review{'s' if total_due_fc != 1 else ''}",
-                description="Reviewing due FSRS cards strengthens long-term retention before your next exam.",
+                description="Reviewing due cards on schedule helps keep concepts fresh before your next exam.",
                 action_href="/flashcards?due_only=true",
                 action_label="Review Flashcards",
             )
@@ -443,8 +443,8 @@ def _gather_learning_snapshot(db: Session, *, user_id: uuid.UUID) -> dict[str, A
                     category="assessment",
                     title=f"Take a diagnostic quiz in {cp.course_code}",
                     description=(
-                        f"{cp.indexed_documents_count} processed document"
-                        f"{'s are' if cp.indexed_documents_count != 1 else ' is'} ready for assessment."
+                        f"{cp.indexed_documents_count} course material"
+                        f"{'s are' if cp.indexed_documents_count != 1 else ' is'} ready for a practice quiz."
                     ),
                     course_id=cp.course_id,
                     course_code=cp.course_code,

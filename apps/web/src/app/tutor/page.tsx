@@ -240,7 +240,7 @@ export default function TutorPage() {
       setErrorMessage(
         error instanceof ApiClientError
           ? error.detail
-          : "Unable to generate course embeddings."
+          : "Couldn't prepare your course materials right now. Please try again."
       );
     } finally {
       setIsEmbeddingCourse(false);
@@ -341,7 +341,7 @@ export default function TutorPage() {
         setErrorMessage(
           error instanceof ApiClientError
             ? error.detail
-            : "Failed to get a response from the AI Tutor. Please try again."
+            : "Couldn't get an answer right now. Please try again."
         );
         setStreamingDraft(null);
         setInputMessage(question);
@@ -359,7 +359,7 @@ export default function TutorPage() {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-20 text-slate-500">
         <Loader2 className="h-6 w-6 animate-spin text-indigo-600 mb-3" />
-        <p className="text-sm font-medium">Loading your AI Tutor workspace...</p>
+        <p className="text-sm font-medium">Loading your Study Assistant...</p>
       </div>
     );
   }
@@ -368,8 +368,8 @@ export default function TutorPage() {
     return (
       <EmptyState
         icon={BookOpen}
-        title="Create a course to start with the AI Tutor"
-        description="The AI Academic Tutor answers questions grounded in your course materials. Create a course and upload documents in your Study Library first."
+        title="Create a course to get started"
+        description="Your Study Assistant answers questions using your uploaded course materials. Create a course and upload files in Study Library first."
         action={
           <Link href="/courses">
             <Button variant="primary" size="md">
@@ -392,14 +392,14 @@ export default function TutorPage() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-semibold text-slate-900">
-                AI Academic Tutor
+                Study Assistant
               </h2>
               <Badge variant="primary" size="sm">
-                Document-Grounded RAG
+                Course-Based Answers
               </Badge>
             </div>
             <p className="text-xs text-slate-500">
-              Hybrid pgvector retrieval with source citations
+              Clear explanations with references to your notes and slides
             </p>
           </div>
         </div>
@@ -461,11 +461,11 @@ export default function TutorPage() {
           size="sm"
           onClick={() => setShowMobileSidebar((prev) => !prev)}
         >
-          {showMobileSidebar ? "Hide Chats & Sources" : "Chats & Grounding Sources"}
+          {showMobileSidebar ? "Hide Chats & Materials" : "Chats & Materials"}
         </Button>
         {sources && (
           <span className="text-xs text-slate-500">
-            {sources.embedded_chunks}/{sources.total_chunks} vecs
+            {sources.embedded_documents}/{sources.total_documents} ready
           </span>
         )}
       </div>
@@ -538,9 +538,8 @@ export default function TutorPage() {
                       Ask about {activeCourse?.code}: {activeCourse?.title}
                     </h3>
                     <p className="text-sm text-slate-500 leading-relaxed">
-                      Answers are retrieved from your uploaded course documents
-                      using Neon pgvector hybrid search and cite exact pages or
-                      slides.
+                      Every answer is built from your uploaded course materials
+                      and links back to the exact pages or slides.
                     </p>
                   </div>
 
@@ -584,7 +583,7 @@ export default function TutorPage() {
                       {msg.role === "assistant" && !msg.grounded && (
                         <div className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-amber-100/80 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
                           <AlertTriangle className="h-3 w-3 text-amber-700" />
-                          <span>Insufficient course context</span>
+                          <span>Couldn&apos;t find enough info in your materials</span>
                         </div>
                       )}
 
@@ -612,7 +611,7 @@ export default function TutorPage() {
                         {!streamingDraft.grounded && (
                           <div className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-amber-100/80 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
                             <AlertTriangle className="h-3 w-3 text-amber-700" />
-                            <span>Insufficient course context</span>
+                            <span>Couldn&apos;t find enough info in your materials</span>
                           </div>
                         )}
 
@@ -647,7 +646,7 @@ export default function TutorPage() {
                 value={inputMessage}
                 disabled={isStreaming}
                 onChange={(e) => setInputMessage(e.target.value)}
-                placeholder={`Ask a question grounded in ${
+                placeholder={`Ask a question about ${
                   activeCourse?.code || "your course"
                 }...`}
                 className="flex-1 h-10 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 disabled:bg-slate-100"
@@ -683,7 +682,7 @@ export default function TutorPage() {
                   ? ` • ${selectedDocIds.length} doc filter active`
                   : ""}
               </span>
-              <span>Grounded via Neon pgvector + Gemini API</span>
+              <span>Answers reference your uploaded course materials</span>
             </div>
           </form>
         </div>

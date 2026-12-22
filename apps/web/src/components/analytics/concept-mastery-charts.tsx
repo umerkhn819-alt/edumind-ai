@@ -81,21 +81,21 @@ export function ConceptMasteryCharts({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      {/* Multi-Topic BKT Mastery Timeline */}
+      {/* Multi-Topic Mastery Timeline */}
       <Card className="lg:col-span-7">
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Brain className="h-4 w-4 text-purple-600" />
-            Concept Mastery Evolution (Bayesian Knowledge Tracing)
+            Topic Mastery Over Time
           </CardTitle>
           <CardDescription>
-            Tracks posterior mastery probability P(L) updated on every graded question and FSRS flashcard review.
+            Shows how your understanding grows as you complete quizzes and review flashcards.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-5 pt-0">
           {pivotedData.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-10 px-4 text-center text-xs text-slate-500">
-              No BKT snapshots recorded yet. Take an assessment or review flashcards to track concept mastery over time.
+              No topic history yet. Take a quiz or review flashcards to see your mastery progress over time.
             </div>
           ) : (
             <div className="h-72 w-full">
@@ -147,16 +147,16 @@ export function ConceptMasteryCharts({
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Compass className="h-4 w-4 text-emerald-600" />
-            Competency Map (Peak vs Live)
+            Topic Strengths (Peak vs Current)
           </CardTitle>
           <CardDescription>
-            Highlights concepts losing retention due to memory decay over elapsed days.
+            Spot topics you may need to refresh since your last review.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-5 pt-0">
           {radarData.length < 3 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-10 px-4 text-center text-xs text-slate-500">
-              Track at least 3 distinct topics to render the live multi-concept radar chart.
+              Practice at least 3 topics to compare your strengths on this chart.
             </div>
           ) : (
             <div className="h-72 w-full">
@@ -180,7 +180,7 @@ export function ConceptMasteryCharts({
                     fillOpacity={0.14}
                   />
                   <Radar
-                    name="Current (Decayed)"
+                    name="Current Mastery"
                     dataKey="Current"
                     stroke="#4f46e5"
                     fill="#4f46e5"

@@ -309,8 +309,8 @@ export default function LibraryPage() {
             </Badge>
           </div>
           <p className="text-xs md:text-sm text-slate-500">
-            Upload PDFs, PowerPoint decks, and Word notes for structured
-            text extraction and chunk indexing.
+            Upload PDFs, PowerPoint decks, and Word notes so EduMind can organize
+            them for your Study Assistant, quizzes, and flashcards.
           </p>
         </div>
 
@@ -324,16 +324,16 @@ export default function LibraryPage() {
         </Button>
       </div>
 
-      {/* Processing Pipeline Info Banner */}
+      {/* Material Preparation Info Banner */}
       <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs text-indigo-900">
         <Info className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-indigo-950">
-            Document Ingestion Pipeline:
+            How Study Materials Work:
           </span>{" "}
-          Files are stored in cloud object storage (Cloudflare R2) and parsed
-          into page- and section-aware chunks in Neon PostgreSQL. Scanned
-          image-only PDFs are flagged explicitly because OCR is not yet enabled.
+          Uploaded files are securely saved and organized by page and section so
+          you can ask questions and build quizzes from them. Scanned image-only
+          PDFs are currently not supported.
         </div>
       </div>
 
@@ -507,14 +507,14 @@ export default function LibraryPage() {
                                 } • `
                               : ""}
                             {doc.chunk_count}{" "}
-                            {doc.chunk_count === 1 ? "chunk" : "chunks"}
+                            {doc.chunk_count === 1 ? "section" : "sections"}
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
                           <StatusBadge status={doc.processing_status} />
                           {doc.processing_status === "COMPLETED" && (
                             <div className="text-[11px] text-slate-500 mt-1">
-                              Vectors:{" "}
+                              Study Assistant:{" "}
                               <span
                                 className={
                                   doc.embedding_status === "COMPLETED"
@@ -524,16 +524,14 @@ export default function LibraryPage() {
                                     : "text-slate-600 font-medium"
                                 }
                               >
-                                {doc.embedded_chunk_count}/{doc.chunk_count} (
                                 {doc.embedding_status === "COMPLETED"
-                                  ? "Indexed"
+                                  ? "Ready"
                                   : doc.embedding_status === "PROCESSING" ||
                                     doc.embedding_status === "PENDING"
-                                  ? "Indexing"
+                                  ? "Understanding..."
                                   : doc.embedding_status === "FAILED"
-                                  ? "Failed"
-                                  : "Not indexed"}
-                                )
+                                  ? "Needs retry"
+                                  : "Not prepared"}
                               </span>
                             </div>
                           )}
@@ -554,7 +552,7 @@ export default function LibraryPage() {
                               type="button"
                               onClick={() => setDetailDocId(doc.id)}
                               aria-label={`View details for ${doc.filename}`}
-                              title="View details & chunks"
+                              title="View details & preview"
                               className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-indigo-600 cursor-pointer"
                             >
                               <Eye className="h-3.5 w-3.5" />
@@ -570,7 +568,7 @@ export default function LibraryPage() {
                                   }
                                   disabled={retryingDocId === doc.id}
                                   aria-label={`Retry processing ${doc.filename}`}
-                                  title="Retry processing"
+                                  title="Try again"
                                   className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 cursor-pointer disabled:opacity-50"
                                 >
                                   {retryingDocId === doc.id ? (

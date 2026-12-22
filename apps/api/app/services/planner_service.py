@@ -169,7 +169,7 @@ def _build_adaptive_recommendations(
                     category="flashcards",
                     title=f"Review {count} due flashcard{'s' if count != 1 else ''} in {code}",
                     description=(
-                        "Spaced repetition intervals work best when cards are reviewed on time."
+                        "Reviewing cards on time helps you remember key concepts longer."
                     ),
                     course_id=cid,
                     course_code=course.code if course else None,

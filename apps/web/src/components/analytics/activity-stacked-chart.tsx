@@ -24,10 +24,10 @@ export function ActivityStackedChart({ activity }: ActivityStackedChartProps) {
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-indigo-600" />
-          7-Day Multi-Signal Study Activity
+          7-Day Study Activity
         </CardTitle>
         <CardDescription>
-          Stacked daily actions across graded exams, FSRS flashcard reviews, tasks, and AI Tutor prompts.
+          Daily activity across quizzes, flashcard reviews, study tasks, and Study Assistant chats.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-5 pt-0">
@@ -69,7 +69,7 @@ export function ActivityStackedChart({ activity }: ActivityStackedChartProps) {
               />
               <Bar
                 dataKey="tutor_messages"
-                name="AI Tutor"
+                name="Study Assistant"
                 stackId="a"
                 fill="#f59e0b"
                 radius={[4, 4, 0, 0]}

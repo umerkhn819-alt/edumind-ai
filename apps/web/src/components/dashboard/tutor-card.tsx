@@ -18,11 +18,11 @@ export function TutorLauncherCard() {
           </div>
           <div>
             <h4 className="text-base font-semibold text-slate-900">
-              Grounded AI Academic Tutor
+              Study Assistant
             </h4>
             <div className="flex items-center gap-1.5 text-xs text-indigo-700 font-medium">
               <ShieldCheck className="h-3.5 w-3.5 text-indigo-600" />
-              <span>Grounded in 32 verified course documents (Docling & pgvector)</span>
+              <span>Answers backed by your uploaded course materials</span>
             </div>
           </div>
         </div>
@@ -34,18 +34,18 @@ export function TutorLauncherCard() {
             icon={<MessageSquare className="h-4 w-4" />}
             className="w-full sm:w-auto"
           >
-            Open Tutor Workspace
+            Ask Study Assistant
           </Button>
         </Link>
       </div>
 
       <p className="text-sm text-slate-600 mb-4 leading-relaxed">
-        Ask questions, generate practice questions, or clarify tough lecture concepts. Responses will cite your exact course readings and lecture slides.
+        Ask questions, review tricky topics, or check definitions. Every answer links directly to the relevant pages and slides in your courses.
       </p>
 
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Suggested Academic Queries
+          Try asking
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           {sampleQuestions.map((question, idx) => (

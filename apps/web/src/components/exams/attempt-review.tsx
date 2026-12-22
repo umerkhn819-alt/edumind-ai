@@ -183,16 +183,16 @@ export function AttemptReview({ report, onBack, onRetake }: AttemptReviewProps) 
                       size="sm"
                     >
                       {item.grading_method === "ai_rubric"
-                        ? "AI Rubric"
+                        ? "Auto-graded (rubric)"
                         : item.grading_method === "keyword_fallback"
-                        ? "Keyword Fallback"
+                        ? "Key-term check"
                         : item.grading_method === "unanswered"
                         ? "Unanswered"
-                        : "Exact Match"}
+                        : "Auto-graded"}
                     </Badge>
                     {item.grading_confidence !== null && (
                       <span>
-                        Confidence: {Math.round(item.grading_confidence * 100)}%
+                        Certainty: {Math.round(item.grading_confidence * 100)}%
                       </span>
                     )}
                   </div>
@@ -221,7 +221,7 @@ export function AttemptReview({ report, onBack, onRetake }: AttemptReviewProps) 
 
                 {item.feedback && (
                   <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-700">
-                    <span className="font-semibold text-slate-900">Grader Feedback: </span>
+                    <span className="font-semibold text-slate-900">Feedback: </span>
                     {item.feedback}
                   </div>
                 )}
@@ -230,7 +230,7 @@ export function AttemptReview({ report, onBack, onRetake }: AttemptReviewProps) 
                   <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
                     <Info className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                     <span>
-                      Automated open-ended evaluation carries moderate confidence. Compare your answer directly with the reference answer and rubric below.
+                      Written answers are graded automatically as a helpful guide. Compare your response with the sample answer and explanation below.
                     </span>
                   </div>
                 )}

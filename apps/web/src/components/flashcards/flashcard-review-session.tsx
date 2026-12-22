@@ -99,8 +99,8 @@ export function FlashcardReviewSession({
             Review Session Complete
           </h2>
           <p className="text-sm text-slate-600">
-            You completed {reviewedCount} FSRS spaced-repetition{" "}
-            {reviewedCount === 1 ? "review" : "reviews"}.
+            You completed {reviewedCount}{" "}
+            {reviewedCount === 1 ? "review" : "reviews"} on your smart review schedule.
             {lastScheduledNote ? ` (${lastScheduledNote})` : ""}
           </p>
           <Button onClick={onFinish}>Back to Flashcard Deck</Button>
@@ -196,7 +196,7 @@ export function FlashcardReviewSession({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs text-slate-500">
-                  <span>Rate how well you recalled this concept (FSRS):</span>
+                  <span>How well did you remember this?</span>
                   <button
                     type="button"
                     onClick={() => setRevealed(false)}

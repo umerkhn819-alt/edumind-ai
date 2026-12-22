@@ -60,7 +60,7 @@ function SettingsForm({ user, onSaveProfile }: SettingsFormProps) {
           Settings & Preferences
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          Configure your academic profile, daily study targets, and AI Tutor defaults. Changes persist directly to your account.
+          Update your profile, daily study goal, and default Study Assistant style.
         </p>
       </div>
 
@@ -83,7 +83,7 @@ function SettingsForm({ user, onSaveProfile }: SettingsFormProps) {
               <CardTitle className="text-base">Academic Profile</CardTitle>
             </div>
             <CardDescription>
-              Saved in PostgreSQL and used to personalize dashboard goals and study targets.
+              Used to personalize your dashboard and daily study goals.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -151,15 +151,15 @@ function SettingsForm({ user, onSaveProfile }: SettingsFormProps) {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4.5 w-4.5 text-purple-600" />
                 <CardTitle className="text-base">
-                  Default AI Tutor Mode
+                  Default Study Assistant Style
                 </CardTitle>
               </div>
               <Badge variant="purple" size="sm">
-                Gemini + pgvector RAG
+                Course-aware
               </Badge>
             </div>
             <CardDescription>
-              Select your default reasoning style when opening new AI Tutor sessions.
+              Choose how you prefer explanations when starting a new Study Assistant chat.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -201,26 +201,25 @@ function SettingsForm({ user, onSaveProfile }: SettingsFormProps) {
           </CardContent>
         </Card>
 
-        {/* Platform Architecture Summary */}
+        {/* Account & Privacy Summary */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4.5 w-4.5 text-emerald-600" />
               <CardTitle className="text-base">
-                Platform Stack & Storage
+                Your Study Workspace
               </CardTitle>
             </div>
             <CardDescription>
-              Active cloud-first services powering your workspace.
+              What is included with your EduMind AI account.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="success">Database: Neon PostgreSQL + pgvector</Badge>
-              <Badge variant="info">Object Storage: Cloudflare R2</Badge>
-              <Badge variant="primary">AI Engine: Google Gemini API</Badge>
-              <Badge variant="neutral">Parsers: PyMuPDF · python-docx · python-pptx</Badge>
-              <Badge variant="purple">Spaced Repetition: FSRS v6</Badge>
+              <Badge variant="success">Private cloud sync</Badge>
+              <Badge variant="info">PDF, PowerPoint & Word support</Badge>
+              <Badge variant="primary">Source-cited Study Assistant</Badge>
+              <Badge variant="purple">Smart Review Schedule</Badge>
             </div>
           </CardContent>
         </Card>

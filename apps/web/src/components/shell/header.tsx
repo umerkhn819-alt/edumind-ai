@@ -20,40 +20,40 @@ interface HeaderProps {
 
 const pageTitles: Record<string, { title: string; subtitle: string }> = {
   "/": {
-    title: "Academic Dashboard",
-    subtitle: "Live overview of your courses, tasks, flashcards, and performance",
+    title: "Dashboard",
+    subtitle: "Your courses, upcoming tasks, reviews, and progress at a glance",
   },
   "/courses": {
     title: "My Courses",
-    subtitle: "Enrolled courses, syllabi, and topic mastery tracking",
+    subtitle: "Manage your courses, study materials, and progress",
   },
   "/tutor": {
-    title: "AI Academic Tutor",
-    subtitle: "Document-grounded reasoning, concept explanations, and citations",
+    title: "Study Assistant",
+    subtitle: "Ask questions and get clear answers sourced from your course materials",
   },
   "/library": {
     title: "Study Library",
-    subtitle: "Uploaded course materials, lecture notes, and extracted chunks",
+    subtitle: "Upload and organize lecture notes, slides, and readings",
   },
   "/exams": {
     title: "Exams & Quizzes",
-    subtitle: "Course-grounded AI assessments, timed exams, and attempt reviews",
+    subtitle: "Practice quizzes, timed exams, and detailed answer reviews",
   },
   "/flashcards": {
-    title: "Flashcards & Spaced Repetition",
-    subtitle: "FSRS-scheduled memory cards generated from your course materials",
+    title: "Flashcards",
+    subtitle: "Smart review cards tailored to your course materials",
   },
   "/planner": {
     title: "Study Planner",
-    subtitle: "Study plans, daily targets, and adaptive revision tasks",
+    subtitle: "Study plans, daily goals, and recommended revision tasks",
   },
   "/progress": {
-    title: "Learning Analytics & Progress",
-    subtitle: "Live course mastery, score trends, and weak topic diagnostics",
+    title: "Progress & Insights",
+    subtitle: "Topic mastery, score trends, and your performance forecast",
   },
   "/settings": {
-    title: "Settings & Preferences",
-    subtitle: "Account profile, study targets, and AI tutor configuration",
+    title: "Settings",
+    subtitle: "Profile, study goals, and Study Assistant preferences",
   },
 };
 

@@ -164,7 +164,7 @@ export default function LoginPage() {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Protected with HttpOnly JWT & CSRF verification</span>
+              <span>Your account and study materials are kept private and secure</span>
             </div>
           </div>
         </div>

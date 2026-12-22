@@ -73,10 +73,10 @@ export function WhatIfSimulator({
           <div>
             <CardTitle className="text-base flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
-              Interactive &ldquo;What-If&rdquo; Score Simulator
+              What-If Score Estimator
             </CardTitle>
             <CardDescription className="mt-0.5">
-              Adjust study consistency, task adherence, retention, and mastery to see live ML score projections.
+              See how extra study days, completed tasks, and flashcard reviews could lift your next score.
             </CardDescription>
           </div>
           {isCalculating && (
@@ -92,7 +92,7 @@ export function WhatIfSimulator({
         <div className="lg:col-span-7 space-y-4">
           <div>
             <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-              <label htmlFor="sim-mastery">Target BKT Concept Mastery</label>
+              <label htmlFor="sim-mastery">Target Topic Mastery</label>
               <span className="font-bold text-indigo-700">{conceptMastery}%</span>
             </div>
             <input
@@ -108,7 +108,7 @@ export function WhatIfSimulator({
 
           <div>
             <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-              <label htmlFor="sim-retention">FSRS Flashcard Retention</label>
+              <label htmlFor="sim-retention">Flashcard Recall Rate</label>
               <span className="font-bold text-purple-700">{flashcardRetention}%</span>
             </div>
             <input
@@ -185,7 +185,7 @@ export function WhatIfSimulator({
         <div className="lg:col-span-5">
           <div className="rounded-2xl border border-indigo-200 bg-linear-to-br from-indigo-50 via-white to-purple-50 p-5 space-y-3 text-center">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Simulated Projected Score
+              Estimated Score
             </div>
             <div className="text-4xl font-bold text-indigo-700">
               {result ? `${result.simulated_score_percent.toFixed(1)}%` : "—"}
@@ -206,7 +206,7 @@ export function WhatIfSimulator({
                   {delta.toFixed(1)} pts vs current
                 </Badge>
                 <Badge variant="info" size="sm">
-                  Pass Prob: {result.simulated_pass_probability_percent.toFixed(0)}%
+                  Chance of 70%+: {result.simulated_pass_probability_percent.toFixed(0)}%
                 </Badge>
               </div>
             )}
@@ -214,11 +214,7 @@ export function WhatIfSimulator({
             {result?.baseline_score_percent !== null &&
               result?.baseline_score_percent !== undefined && (
                 <p className="text-[11px] text-slate-500">
-                  Current baseline: {result.baseline_score_percent.toFixed(1)}% (
-                  {result.model_mode === "sklearn_hybrid"
-                    ? "scikit-learn Ridge"
-                    : "Personal Trajectory"}
-                  )
+                  Current forecast: {result.baseline_score_percent.toFixed(1)}%
                 </p>
               )}
           </div>

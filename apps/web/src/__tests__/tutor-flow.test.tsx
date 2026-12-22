@@ -166,11 +166,11 @@ describe("AI Tutor workspace flows", () => {
 
     await waitFor(() => {
       expect(screen.getByText("raft_notes.pdf")).toBeInTheDocument();
-      expect(screen.getAllByText("4/4 vecs").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("1/1 ready").length).toBeGreaterThanOrEqual(1);
     });
 
     const input = screen.getByPlaceholderText(
-      "Ask a question grounded in CS 401..."
+      "Ask a question about CS 401..."
     );
     await user.type(input, "How does Raft avoid split votes?");
     await user.click(screen.getByRole("button", { name: "Send" }));
@@ -185,7 +185,7 @@ describe("AI Tutor workspace flows", () => {
           "Raft avoids split votes via randomized timeouts [Source 1]."
         )
       ).toBeInTheDocument();
-      expect(screen.getByText("Verified Course Citations (1)")).toBeInTheDocument();
+      expect(screen.getByText("Sources from Your Materials (1)")).toBeInTheDocument();
     });
 
     // Click citation pill to expand excerpt
@@ -259,7 +259,7 @@ describe("AI Tutor workspace flows", () => {
         screen.getByText("Your uploaded CS 401 materials do not cover this topic.")
       ).toBeInTheDocument();
       expect(
-        screen.getByText("Insufficient course context")
+        screen.getByText("Couldn't find enough info in your materials")
       ).toBeInTheDocument();
     });
   });

@@ -96,7 +96,7 @@ export function DocumentDetailModal({
       if (error instanceof ApiClientError) {
         setErrorMessage(error.detail);
       } else {
-        setErrorMessage("Unable to re-queue document processing.");
+        setErrorMessage("Couldn't restart document preparation.");
       }
     } finally {
       setIsRetrying(false);
@@ -118,7 +118,7 @@ export function DocumentDetailModal({
       if (error instanceof ApiClientError) {
         setErrorMessage(error.detail);
       } else {
-        setErrorMessage("Unable to generate vector embeddings.");
+        setErrorMessage("Couldn't prepare this file for Study Assistant.");
       }
     } finally {
       setIsEmbedding(false);
@@ -177,7 +177,7 @@ export function DocumentDetailModal({
           {isLoading || !detail ? (
             <div className="flex items-center justify-center py-12 text-xs text-slate-500 gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
-              <span>Loading document metadata and extracted chunks...</span>
+              <span>Loading document details and content preview...</span>
             </div>
           ) : (
             <>
@@ -213,18 +213,25 @@ export function DocumentDetailModal({
                   </div>
                 </div>
                 <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3">
-                  <div className="text-[11px] text-slate-500">Vectors (768d)</div>
+                  <div className="text-[11px] text-slate-500">Study Assistant</div>
                   <div className="mt-1 text-xs font-semibold text-slate-900">
-                    {detail.embedded_chunk_count} / {detail.chunk_count} ({detail.embedding_status})
+                    {detail.embedding_status === "COMPLETED"
+                      ? "Ready"
+                      : detail.embedding_status === "PROCESSING" ||
+                        detail.embedding_status === "PENDING"
+                      ? "Preparing..."
+                      : detail.embedding_status === "FAILED"
+                      ? "Needs retry"
+                      : "Not prepared"}
                   </div>
                 </div>
               </div>
 
-              {/* Job History & Errors */}
+              {/* Preparation History */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Processing Job History
+                    Document Preparation History
                   </h4>
                   <div className="flex items-center gap-2">
                     {canManage &&
@@ -244,7 +251,7 @@ export function DocumentDetailModal({
                             )
                           }
                         >
-                          {isEmbedding ? "Indexing..." : "Generate Vectors"}
+                          {isEmbedding ? "Preparing..." : "Prepare for Assistant"}
                         </Button>
                       )}
                     {canManage &&
@@ -263,14 +270,14 @@ export function DocumentDetailModal({
                             )
                           }
                         >
-                          {isRetrying ? "Retrying..." : "Retry Processing"}
+                          {isRetrying ? "Retrying..." : "Try Again"}
                         </Button>
                       )}
                   </div>
                 </div>
 
                 {detail.processing_jobs.length === 0 ? (
-                  <p className="text-xs text-slate-500">No jobs recorded yet.</p>
+                  <p className="text-xs text-slate-500">No preparation activity recorded yet.</p>
                 ) : (
                   <div className="space-y-2">
                     {detail.processing_jobs.map((job) => (
@@ -287,7 +294,15 @@ export function DocumentDetailModal({
                             ) : (
                               <Clock className="h-3.5 w-3.5 text-indigo-600" />
                             )}
-                            {job.job_type} — {job.status}
+                            {job.job_type === "EMBEDDING_GENERATE"
+                              ? "Understanding Your Materials"
+                              : "Preparing Your Materials"}{" "}
+                            —{" "}
+                            {job.status === "COMPLETED"
+                              ? "Ready"
+                              : job.status === "FAILED"
+                              ? "Needs attention"
+                              : "In progress"}
                           </span>
                           <span className="text-[11px] text-slate-400">
                             {new Date(job.created_at).toLocaleString()}
@@ -304,15 +319,15 @@ export function DocumentDetailModal({
                 )}
               </div>
 
-              {/* Extracted Chunks Preview */}
+              {/* Content Preview */}
               <div className="space-y-2">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Extracted Chunk Preview (First {detail.chunk_preview.length})
+                  Content Preview (First {detail.chunk_preview.length} sections)
                 </h4>
 
                 {detail.chunk_preview.length === 0 ? (
                   <p className="text-xs text-slate-500 rounded-xl border border-dashed border-slate-200 p-4 text-center">
-                    No extracted chunks available yet.
+                    No preview available yet.
                   </p>
                 ) : (
                   <div className="space-y-2.5">
@@ -328,7 +343,7 @@ export function DocumentDetailModal({
                         >
                           <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-600">
                             <span className="rounded bg-white border border-slate-200 px-1.5 py-0.5">
-                              Chunk #{chunk.chunk_index + 1}
+                              Section {chunk.chunk_index + 1}
                             </span>
                             {chunk.page_number !== null && (
                               <span className="text-indigo-700">

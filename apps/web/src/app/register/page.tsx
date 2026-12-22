@@ -208,7 +208,7 @@ export default function RegisterPage() {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Passwords secured with Argon2id hashing</span>
+              <span>Your password is encrypted and kept private</span>
             </div>
           </div>
         </div>

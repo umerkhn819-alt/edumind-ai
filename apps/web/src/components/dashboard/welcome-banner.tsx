@@ -13,7 +13,7 @@ export function WelcomeBanner({
   studentName,
   term,
   nextMilestone,
-  subtitle = "Your study materials and course notes are indexed. You have an upcoming Linear Algebra exam in 3 days. Ready to review?",
+  subtitle = "Pick up where you left off, review due flashcards, or ask your Study Assistant a question.",
 }: WelcomeBannerProps) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-indigo-100 bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 md:p-8 text-white shadow-sm">

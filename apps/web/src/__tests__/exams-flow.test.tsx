@@ -253,7 +253,7 @@ describe("Exams & Assessment UI Flows", () => {
     await screen.findByText("Raft Consensus Quiz");
     await user.click(screen.getByRole("button", { name: /New Assessment/i }));
 
-    expect(await screen.findByText("Configure AI Assessment")).toBeInTheDocument();
+    expect(await screen.findByText("Create Practice Assessment")).toBeInTheDocument();
     await screen.findByText("raft_notes.pdf");
 
     await user.type(screen.getByLabelText(/Focus Topic/i), "Leader Election");

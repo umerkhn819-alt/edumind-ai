@@ -267,15 +267,15 @@ describe("Adaptive Learning Intelligence ML UI", () => {
     render(<ProgressPage />);
 
     expect(
-      await screen.findByText("Adaptive Learning Intelligence")
+      await screen.findByText("Progress & Insights")
     ).toBeInTheDocument();
     expect(screen.getAllByText("82.4%").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("scikit-learn Ridge + Logistic")).toBeInTheDocument();
+    expect(screen.getByText("Smart Forecast")).toBeInTheDocument();
     expect(screen.getByText("±4.8 pts")).toBeInTheDocument();
     expect(screen.getByText("Refresh decaying concept: LR Parsing")).toBeInTheDocument();
-    expect(screen.getAllByText("ZPD: medium").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Recommended: medium").length).toBeGreaterThanOrEqual(1);
 
-    // What-If simulator fires debounced request and renders delta
+    // What-If estimator fires debounced request and renders delta
     await waitFor(
       () => {
         expect(mlApi.simulate).toHaveBeenCalled();
@@ -285,8 +285,8 @@ describe("Adaptive Learning Intelligence ML UI", () => {
     expect(await screen.findByText("89.2%")).toBeInTheDocument();
     expect(screen.getByText(/\+6\.8 pts vs current/)).toBeInTheDocument();
 
-    // Explicit model refresh calls retrain endpoint
-    await user.click(screen.getByRole("button", { name: /Refresh Model/i }));
+    // Explicit forecast refresh calls retrain endpoint
+    await user.click(screen.getByRole("button", { name: /Update Forecast/i }));
     await waitFor(() => {
       expect(mlApi.retrain).toHaveBeenCalledTimes(1);
     });

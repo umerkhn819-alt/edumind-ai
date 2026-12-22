@@ -26,7 +26,7 @@ export const mainNavigationItems: NavItem[] = [
   },
   {
     id: "tutor",
-    label: "AI Tutor",
+    label: "Study Assistant",
     href: "/tutor",
     icon: Sparkles,
   },

@@ -17,16 +17,16 @@ export function AdaptivePathPanel({ items }: AdaptivePathPanelProps) {
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center gap-2">
           <Route className="h-4 w-4 text-indigo-600" />
-          ML-Ranked Adaptive Learning Path
+          Recommended Study Path
         </CardTitle>
         <CardDescription>
-          Prioritized by expected mastery gain, forgetting-decay risk, and Zone of Proximal Development (ZPD) difficulty.
+          Ranked steps to boost your weakest topics first, matched to the right quiz difficulty.
         </CardDescription>
       </CardHeader>
       <CardContent className="p-5 pt-0">
         {items.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-xs text-slate-500">
-            Upload course documents and complete a diagnostic quiz to unlock ranked adaptive recommendations.
+            Upload course materials and take a quick quiz to get your personalized study plan.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -60,7 +60,7 @@ export function AdaptivePathPanel({ items }: AdaptivePathPanelProps) {
                       )}
                       {item.recommended_difficulty && (
                         <Badge variant="purple" size="sm">
-                          ZPD: {item.recommended_difficulty}
+                          Level: {item.recommended_difficulty}
                         </Badge>
                       )}
                     </div>
@@ -80,7 +80,7 @@ export function AdaptivePathPanel({ items }: AdaptivePathPanelProps) {
 
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-[11px] text-slate-400">
-                    Urgency score: {Math.round(item.urgency_score * 100)}/100
+                    Priority score: {Math.round(item.urgency_score * 100)}/100
                   </span>
                   <Link href={item.action_href}>
                     <Button size="sm" variant="outline">

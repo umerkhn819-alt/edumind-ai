@@ -219,13 +219,13 @@ def train_or_refresh_models(db: Session) -> RetrainResponse:
     if n_samples < MIN_SAMPLES_FOR_GLOBAL_ML:
         diag = MLModelDiagnostics(
             model_mode="personal_trajectory" if n_samples > 0 else "cold_start",
-            model_name="Online Personal Trajectory (Ridge Prior)",
+            model_name="Early Trend Estimate",
             training_samples=n_samples,
             student_attempts_count=n_samples,
             min_samples_for_global_ml=MIN_SAMPLES_FOR_GLOBAL_ML,
             status_note=(
-                f"Collected {n_samples}/{MIN_SAMPLES_FOR_GLOBAL_ML} real graded attempts "
-                "required to fit cross-student scikit-learn Ridge & LogisticRegression models."
+                f"Based on {n_samples} completed quiz"
+                f"{'zes' if n_samples != 1 else ''}. Your forecast gets sharper as you complete more practice."
             ),
         )
         return RetrainResponse(
@@ -352,7 +352,7 @@ def train_or_refresh_models(db: Session) -> RetrainResponse:
 
     diag = MLModelDiagnostics(
         model_mode="sklearn_hybrid",
-        model_name="scikit-learn Ridge + LogisticRegression",
+        model_name="Smart Forecast",
         training_samples=n_samples,
         student_attempts_count=n_samples,
         min_samples_for_global_ml=MIN_SAMPLES_FOR_GLOBAL_ML,
@@ -362,13 +362,12 @@ def train_or_refresh_models(db: Session) -> RetrainResponse:
         classification_accuracy=clf_acc,
         trained_at=now,
         status_note=(
-            f"Trained on {n_samples} real assessment attempts using "
-            f"{n_splits}-fold TimeSeriesSplit cross-validation."
+            f"Updated using {n_samples} completed assessments."
         ),
     )
     return RetrainResponse(
         trained=True,
-        message="Successfully trained global scikit-learn performance models.",
+        message="Performance forecast updated successfully.",
         diagnostics=diag,
     )
 
@@ -422,7 +421,7 @@ def predict_student_performance(
         attributions: list[FeatureAttributionItem] = []
         diagnostics = MLModelDiagnostics(
             model_mode="cold_start",
-            model_name="Cold-Start Readiness Baseline",
+            model_name="Getting Started",
             training_samples=global_model.training_samples if global_model else 0,
             student_attempts_count=0,
             min_samples_for_global_ml=MIN_SAMPLES_FOR_GLOBAL_ML,
@@ -432,8 +431,8 @@ def predict_student_performance(
             classification_accuracy=global_model.classification_accuracy if global_model else None,
             trained_at=global_model.trained_at if global_model else None,
             status_note=(
-                "Complete at least one graded assessment to unlock ML score predictions. "
-                "Showing readiness baseline from study plan, flashcard, and course activity."
+                "Complete one practice quiz to unlock your personalized score forecast. "
+                "Showing your study readiness based on recent activity."
             ),
         )
     elif global_model is not None:
@@ -445,7 +444,7 @@ def predict_student_performance(
         risk = _classify_risk(pred_score, pass_prob)
         diagnostics = MLModelDiagnostics(
             model_mode="sklearn_hybrid",
-            model_name="scikit-learn Ridge + LogisticRegression",
+            model_name="Smart Forecast",
             training_samples=global_model.training_samples,
             student_attempts_count=attempts_count,
             min_samples_for_global_ml=MIN_SAMPLES_FOR_GLOBAL_ML,
@@ -455,8 +454,7 @@ def predict_student_performance(
             classification_accuracy=global_model.classification_accuracy,
             trained_at=global_model.trained_at,
             status_note=(
-                f"Active scikit-learn prediction trained on {global_model.training_samples} "
-                "real assessment attempts (TimeSeriesSplit validated)."
+                "Estimate based on your quiz history, topic mastery, and study habits."
             ),
         )
     else:
@@ -468,14 +466,13 @@ def predict_student_performance(
         risk = _classify_risk(pred_score, pass_prob)
         diagnostics = MLModelDiagnostics(
             model_mode="personal_trajectory",
-            model_name="Online Personal Trajectory (Ridge Prior)",
+            model_name="Early Trend Estimate",
             training_samples=attempts_count,
             student_attempts_count=attempts_count,
             min_samples_for_global_ml=MIN_SAMPLES_FOR_GLOBAL_ML,
             status_note=(
-                f"Using personalized trajectory prior ({attempts_count} attempt"
-                f"{'s' if attempts_count != 1 else ''}). Global scikit-learn model "
-                f"activates automatically once {MIN_SAMPLES_FOR_GLOBAL_ML}+ real attempts exist."
+                f"Early estimate based on {attempts_count} quiz"
+                f"{'zes' if attempts_count != 1 else ''}. Complete more quizzes for a sharper forecast."
             ),
         )
 

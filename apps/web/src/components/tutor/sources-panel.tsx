@@ -41,11 +41,11 @@ export function SourcesPanel({
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
           <FileText className="h-4 w-4 text-indigo-600" />
-          <span>Grounding Sources</span>
+          <span>Course Materials</span>
         </div>
         {sources && (
           <Badge variant="primary" size="sm">
-            {sources.embedded_chunks}/{sources.total_chunks} vecs
+            {sources.embedded_documents}/{sources.total_documents} ready
           </Badge>
         )}
       </div>
@@ -57,7 +57,7 @@ export function SourcesPanel({
         </div>
       ) : !sources ? (
         <div className="flex-1 flex items-center justify-center py-8 text-xs text-slate-400 text-center">
-          Select a course to inspect its indexed study materials.
+          Select a course to see which materials are ready to use.
         </div>
       ) : (
         <>
@@ -66,14 +66,14 @@ export function SourcesPanel({
               ? `Scoped to ${selectedDocumentIds.length} selected document${
                   selectedDocumentIds.length === 1 ? "" : "s"
                 }.`
-              : "Searching across all extracted documents in this course."}
+              : "Using all ready materials in this course."}
           </p>
 
           {!sources.ai_configured && (
             <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900 flex items-start gap-2">
               <AlertCircle className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
               <span>
-                Gemini API key is not configured on the backend (`GEMINI_API_KEY`).
+                The Study Assistant is temporarily unavailable. Please try again later.
               </span>
             </div>
           )}
@@ -94,7 +94,7 @@ export function SourcesPanel({
                   )
                 }
               >
-                {isEmbedding ? "Generating Embeddings..." : "Generate Embeddings"}
+                {isEmbedding ? "Understanding materials..." : "Prepare for Study Assistant"}
               </Button>
             </div>
           )}
@@ -147,12 +147,18 @@ export function SourcesPanel({
                         )}
                       </div>
                       <span className="text-[10px] text-slate-500 block mt-0.5">
-                        {doc.embedded_chunk_count}/{doc.chunk_count} vectors •{" "}
                         {doc.embedding_status === "COMPLETED"
-                          ? "Vector Indexed"
+                          ? "Ready to use"
+                          : doc.embedding_status === "PROCESSING" ||
+                            doc.embedding_status === "PENDING"
+                          ? "Understanding your materials..."
+                          : doc.embedding_status === "FAILED"
+                          ? "Needs retry"
                           : isExtracted
-                          ? doc.embedding_status
-                          : doc.processing_status}
+                          ? "Waiting to prepare"
+                          : doc.processing_status === "FAILED"
+                          ? "Preparation failed"
+                          : "Preparing your materials..."}
                       </span>
                     </div>
                   </label>
@@ -164,7 +170,7 @@ export function SourcesPanel({
           <div className="mt-3 pt-3 border-t border-slate-100">
             <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-              <span>Strict pgvector grounding enabled</span>
+              <span>Answers cite your course materials only</span>
             </div>
           </div>
         </>

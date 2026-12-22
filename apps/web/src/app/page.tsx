@@ -76,10 +76,9 @@ export default function DashboardPage() {
   const summaryPill = isLoading
     ? "Loading workspace..."
     : dashboard
-    ? `${dashboard.enrolled_courses_count} ${
-        dashboard.enrolled_courses_count === 1 ? "course" : "courses"
+      ? `${dashboard.enrolled_courses_count} ${dashboard.enrolled_courses_count === 1 ? "course" : "courses"
       } · ${dashboard.study_streak_days}-day streak`
-    : `${courses.length} courses`;
+      : `${courses.length} courses`;
 
   return (
     <div className="space-y-8 pb-10">
@@ -90,8 +89,8 @@ export default function DashboardPage() {
         nextMilestone={summaryPill}
         subtitle={
           dashboard && dashboard.due_flashcards_count > 0
-            ? `You have ${dashboard.due_flashcards_count} flashcards due for FSRS review and ${dashboard.pending_tasks_count} pending study tasks.`
-            : "Organize courses, ask your RAG-grounded AI Tutor, generate assessments, and track topic mastery in one workspace."
+            ? `You have ${dashboard.due_flashcards_count} flashcards ready for review and ${dashboard.pending_tasks_count} upcoming study tasks.`
+            : "Organize your courses, ask the Study Assistant, take practice quizzes, and track your progress in one place."
         }
       />
 
@@ -109,7 +108,7 @@ export default function DashboardPage() {
       {isLoading ? (
         <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-10 text-xs text-slate-500 gap-2">
           <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
-          <span>Loading live learning metrics...</span>
+          <span>Loading your dashboard...</span>
         </div>
       ) : dashboard ? (
         <section aria-label="Learning Overview Metrics">
@@ -124,7 +123,7 @@ export default function DashboardPage() {
                   {dashboard.overall_progress_percent.toFixed(1)}%
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  {dashboard.documents_indexed_count}/{dashboard.documents_total_count} docs indexed
+                  {dashboard.documents_indexed_count}/{dashboard.documents_total_count} materials ready
                 </p>
               </CardContent>
             </Card>
@@ -188,10 +187,10 @@ export default function DashboardPage() {
         <TutorLauncherCard />
       </section>
 
-      {/* 3.5 Live ML Forecast & Activity Charts */}
+      {/* 3.5 Performance Forecast & Activity Charts */}
       {dashboard && mlData && (
         <section
-          aria-label="Live ML Forecast and Activity"
+          aria-label="Performance Forecast and Activity"
           className="grid grid-cols-1 lg:grid-cols-2 gap-6"
         >
           <ScoreTrajectoryChart
@@ -265,7 +264,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="p-5 pt-0 space-y-3">
               {dashboard.weak_topics.length === 0 &&
-              dashboard.strong_topics.length === 0 ? (
+                dashboard.strong_topics.length === 0 ? (
                 <p className="text-xs text-slate-500 py-4">
                   Complete an assessment in Exams & Quizzes to unlock explainable topic mastery diagnostics.
                 </p>
@@ -446,19 +445,19 @@ export default function DashboardPage() {
             <CardHeader className="pb-3 flex flex-row items-center justify-between">
               <CardTitle className="text-base flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-indigo-600" />
-                Recent AI Tutor Sessions
+                Recent Study Assistant Chats
               </CardTitle>
               <Link
                 href="/tutor"
                 className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
               >
-                Open Tutor →
+                Open Assistant →
               </Link>
             </CardHeader>
             <CardContent className="p-5 pt-0 space-y-3">
               {dashboard.recent_conversations.length === 0 ? (
                 <p className="text-xs text-slate-500 py-2">
-                  No AI Tutor conversations yet. Start a grounded session anytime.
+                  No conversations yet. Ask your Study Assistant a question anytime.
                 </p>
               ) : (
                 <div className="space-y-2">

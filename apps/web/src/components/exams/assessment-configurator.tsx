@@ -147,10 +147,10 @@ export function AssessmentConfigurator({
           <div>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-indigo-600" />
-              Configure AI Assessment
+              Create Practice Assessment
             </CardTitle>
             <CardDescription className="mt-1">
-              Questions are grounded in your processed course materials and verified with source citations.
+              Questions are created from your ready course materials and link back to the original pages and slides.
             </CardDescription>
           </div>
           {onCancel && (
@@ -221,7 +221,7 @@ export function AssessmentConfigurator({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Source Documents ({selectedDocIds.length === 0 ? "All processed materials" : `${selectedDocIds.length} selected`})
+                Source Materials ({selectedDocIds.length === 0 ? "All ready materials" : `${selectedDocIds.length} selected`})
               </span>
               {selectedDocIds.length > 0 && (
                 <button
@@ -237,7 +237,7 @@ export function AssessmentConfigurator({
               <p className="text-xs text-slate-500 py-2">Loading course materials...</p>
             ) : courseDocs.length === 0 ? (
               <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                No processed documents found for this course yet. Upload PDF, PPTX, or DOCX files in Study Library first.
+                No ready materials found for this course yet. Upload PDF, PowerPoint, or Word files in Study Library first.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">

@@ -26,9 +26,8 @@ export function Sidebar({
 
   return (
     <aside
-      className={`relative flex flex-col h-full bg-white border-r border-slate-200 transition-all duration-300 ease-in-out ${
-        isCollapsed ? "w-[72px]" : "w-64"
-      }`}
+      className={`relative flex flex-col h-full bg-white border-r border-slate-200 transition-all duration-300 ease-in-out ${isCollapsed ? "w-[72px]" : "w-64"
+        }`}
     >
       {/* Brand Header */}
       <div className="flex h-16 items-center px-4 border-b border-slate-100 justify-between">
@@ -52,7 +51,7 @@ export function Sidebar({
                 </span>
               </div>
               <span className="text-[11px] font-medium text-slate-400 truncate">
-                Academic Technology
+                Learning Platform
               </span>
             </div>
           )}
@@ -75,18 +74,16 @@ export function Sidebar({
               href={item.href}
               onClick={onCloseMobile}
               title={isCollapsed ? item.label : undefined}
-              className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                isActive
-                  ? "bg-indigo-50/80 text-indigo-700 font-semibold shadow-2xs"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              } ${isCollapsed ? "justify-center px-0" : ""}`}
+              className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive
+                ? "bg-indigo-50/80 text-indigo-700 font-semibold shadow-2xs"
+                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                } ${isCollapsed ? "justify-center px-0" : ""}`}
             >
               <Icon
-                className={`h-5 w-5 shrink-0 transition-colors ${
-                  isActive
-                    ? "text-indigo-600"
-                    : "text-slate-400 group-hover:text-slate-600"
-                }`}
+                className={`h-5 w-5 shrink-0 transition-colors ${isActive
+                  ? "text-indigo-600"
+                  : "text-slate-400 group-hover:text-slate-600"
+                  }`}
               />
 
               {!isCollapsed && (
@@ -125,7 +122,7 @@ export function Sidebar({
                   Study Planner
                 </div>
                 <div className="text-[11px] text-slate-500 truncate">
-                  Daily targets & FSRS reviews
+                  Daily goals & smart reviews
                 </div>
               </div>
             </div>

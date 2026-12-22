@@ -570,7 +570,7 @@ def queue_document_reprocessing(
     if not storage_provider.is_configured():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Cloud object storage (Cloudflare R2) is not configured.",
+            detail="File storage is temporarily unavailable. Please try again later.",
         )
 
     has_active_job = any(
@@ -617,7 +617,7 @@ def delete_document(
     if not storage_provider.is_configured():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Cloud object storage (Cloudflare R2) is not configured.",
+            detail="File storage is temporarily unavailable. Please try again later.",
         )
 
     try:

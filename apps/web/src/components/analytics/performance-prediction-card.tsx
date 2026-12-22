@@ -55,9 +55,9 @@ const RISK_META = {
 };
 
 const MODEL_BADGE_LABELS: Record<string, string> = {
-  sklearn_hybrid: "scikit-learn Ridge + Logistic",
-  personal_trajectory: "Personal Trajectory Prior",
-  cold_start: "Cold-Start Baseline",
+  sklearn_hybrid: "Smart Forecast",
+  personal_trajectory: "Early Trend Estimate",
+  cold_start: "Getting Started",
 };
 
 export function PerformancePredictionCard({
@@ -93,8 +93,12 @@ export function PerformancePredictionCard({
                 {risk.label}
               </Badge>
             </div>
-            <CardTitle className="text-lg">ML Academic Performance Forecast</CardTitle>
-            <CardDescription className="mt-0.5">{diagnostics.status_note}</CardDescription>
+            <CardTitle className="text-lg">Performance Forecast</CardTitle>
+            <CardDescription className="mt-0.5">
+              {prediction.predicted_score_percent !== null
+                ? "Estimate of how you may score on your next assessment based on your recent study activity."
+                : "Complete a practice quiz to unlock your personalized score forecast."}
+            </CardDescription>
           </div>
 
           {onRetrain && (
@@ -105,7 +109,7 @@ export function PerformancePredictionCard({
               disabled={isRetraining}
               icon={<RefreshCw className={`h-3.5 w-3.5 ${isRetraining ? "animate-spin" : ""}`} />}
             >
-              {isRetraining ? "Retraining..." : "Refresh Model"}
+              {isRetraining ? "Updating..." : "Update Forecast"}
             </Button>
           )}
         </div>
@@ -128,9 +132,8 @@ export function PerformancePredictionCard({
               </span>
               {prediction.score_velocity !== 0 && (
                 <span
-                  className={`text-xs font-semibold ${
-                    prediction.score_velocity > 0 ? "text-emerald-700" : "text-rose-700"
-                  }`}
+                  className={`text-xs font-semibold ${prediction.score_velocity > 0 ? "text-emerald-700" : "text-rose-700"
+                    }`}
                 >
                   {prediction.score_velocity > 0 ? "+" : ""}
                   {prediction.score_velocity.toFixed(1)} pts/quiz trend
@@ -142,7 +145,7 @@ export function PerformancePredictionCard({
               prediction.upper_bound_percent !== null && (
                 <div className="mt-2 text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
                   <span>
-                    95% Interval:{" "}
+                    Estimated Score Range:{" "}
                     <strong>
                       {prediction.lower_bound_percent.toFixed(0)}% –{" "}
                       {prediction.upper_bound_percent.toFixed(0)}%
@@ -150,7 +153,7 @@ export function PerformancePredictionCard({
                   </span>
                   {prediction.pass_probability_percent !== null && (
                     <span>
-                      Pass Prob (≥70%):{" "}
+                      Chance of 70%+ score:{" "}
                       <strong>{prediction.pass_probability_percent.toFixed(0)}%</strong>
                     </span>
                   )}
@@ -160,45 +163,42 @@ export function PerformancePredictionCard({
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-              <div className="text-slate-500">Training Rows</div>
+              <div className="text-slate-500">Quizzes Completed</div>
               <div className="font-bold text-slate-900 mt-0.5">
-                {diagnostics.training_samples}
-                {diagnostics.model_mode !== "sklearn_hybrid"
-                  ? ` / ${diagnostics.min_samples_for_global_ml}`
-                  : ""}
+                {diagnostics.student_attempts_count}
               </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-              <div className="text-slate-500">Validation MAE</div>
+              <div className="text-slate-500">Typical Margin</div>
               <div className="font-bold text-slate-900 mt-0.5">
                 {diagnostics.validation_mae !== null
                   ? `±${diagnostics.validation_mae.toFixed(1)} pts`
-                  : "Pending"}
+                  : "Building"}
               </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 col-span-2 sm:col-span-1">
-              <div className="text-slate-500">Pass Acc.</div>
+              <div className="text-slate-500">Track Record</div>
               <div className="font-bold text-slate-900 mt-0.5">
                 {diagnostics.classification_accuracy !== null
                   ? `${diagnostics.classification_accuracy.toFixed(0)}%`
-                  : "Pending"}
+                  : "Building"}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Linear Feature Attribution BarChart */}
+        {/* Study Habit Impact BarChart */}
         <div className="lg:col-span-7">
           <div className="flex items-center justify-between mb-2">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
               <Activity className="h-3.5 w-3.5 text-indigo-600" />
-              Feature Impact Drivers (Points vs Baseline)
+              What&apos;s Helping or Holding Back Your Score
             </div>
           </div>
 
           {attributionChartData.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
-              Complete your first graded assessment to generate live ML feature impact attributions.
+              Complete your first quiz to see which study habits affect your forecast most.
             </div>
           ) : (
             <div className="h-56 w-full">

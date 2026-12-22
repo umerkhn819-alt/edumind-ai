@@ -67,7 +67,7 @@ export function AppShell({ children }: AppShellProps) {
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
             <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
-            <span>Verifying your EduMind AI session...</span>
+            <span>Loading your workspace...</span>
           </div>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function AppShell({ children }: AppShellProps) {
 
             <Sidebar
               isCollapsed={false}
-              onToggleCollapse={() => {}}
+              onToggleCollapse={() => { }}
               onCloseMobile={() => setIsMobileOpen(false)}
             />
           </div>

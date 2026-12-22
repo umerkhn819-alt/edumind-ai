@@ -36,15 +36,15 @@ FEATURE_NAMES: list[str] = [
 ]
 
 FEATURE_LABELS: dict[str, str] = {
-    "prior_avg_score": "Historical Score Average",
-    "prior_ewma_score": "Recent Form (EWMA)",
-    "score_velocity": "Score Momentum Trend",
-    "mean_concept_mastery": "BKT Concept Mastery",
-    "flashcard_retention_ratio": "FSRS Flashcard Retention",
-    "task_completion_rate": "Study Plan Adherence",
-    "study_consistency_14d": "14-Day Study Consistency",
-    "tutor_engagement_norm": "AI Tutor Engagement",
-    "difficulty_numeric": "Assessment Difficulty",
+    "prior_avg_score": "Past Quiz Average",
+    "prior_ewma_score": "Recent Form",
+    "score_velocity": "Score Trend",
+    "mean_concept_mastery": "Topic Mastery",
+    "flashcard_retention_ratio": "Flashcard Recall",
+    "task_completion_rate": "Study Plan Progress",
+    "study_consistency_14d": "Study Consistency (14d)",
+    "tutor_engagement_norm": "Study Assistant Usage",
+    "difficulty_numeric": "Quiz Difficulty",
 }
 
 DIFFICULTY_TO_NUMERIC: dict[str, float] = {

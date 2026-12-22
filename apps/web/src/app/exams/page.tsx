@@ -196,10 +196,10 @@ export default function ExamsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            AI Assessments & Exams
+            Exams & Quizzes
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Generate timed quizzes and diagnostic exams grounded in your uploaded course materials.
+            Create practice quizzes and timed exams based on your uploaded course materials.
           </p>
         </div>
 
@@ -375,7 +375,7 @@ export default function ExamsPage() {
         <EmptyState
           icon={FileCheck2}
           title="No assessments generated yet"
-          description="Generate your first course-grounded quiz or timed practice exam to test comprehension and track weak topics."
+          description="Create your first quiz or timed practice exam from your course materials to check your understanding."
           action={
             <Button
               onClick={() => setView({ type: "generate" })}

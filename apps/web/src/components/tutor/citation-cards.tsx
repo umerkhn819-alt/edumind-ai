@@ -19,7 +19,7 @@ export function CitationCards({ citations }: CitationCardsProps) {
     <div className="mt-3 pt-2.5 border-t border-slate-200/80 space-y-2">
       <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
         <BookOpen className="h-3 w-3 text-indigo-600" />
-        <span>Verified Course Citations ({citations.length})</span>
+        <span>Sources from Your Materials ({citations.length})</span>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -29,7 +29,7 @@ export function CitationCards({ citations }: CitationCardsProps) {
               ? `Slide ${cit.slide_number}`
               : cit.page_number !== null
               ? `Page ${cit.page_number}`
-              : `Chunk ${cit.chunk_index + 1}`;
+              : `Section ${cit.chunk_index + 1}`;
           const isOpen = expandedId === cit.chunk_id;
 
           return (
@@ -77,7 +77,7 @@ export function CitationCards({ citations }: CitationCardsProps) {
                   {active.heading ? ` — ${active.heading}` : ""}
                 </span>
                 <span className="text-[11px] text-indigo-700 font-medium">
-                  Relevance {(active.score * 100).toFixed(0)}%
+                  Match {(active.score * 100).toFixed(0)}%
                 </span>
               </div>
               <p className="text-slate-700 leading-relaxed">{active.excerpt}</p>
