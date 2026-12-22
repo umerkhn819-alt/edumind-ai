@@ -1,15 +1,22 @@
 "use client";
 
+import { Brand } from "../brand";
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
   CalendarDays,
-  BrainCircuit,
 } from "lucide-react";
 import { mainNavigationItems } from "./navigation-items";
 import { Badge } from "@/components/ui/badge";
+
+const sections: Record<string, string> = {
+  dashboard: "Workspace",
+  exams: "Practice & review",
+  settings: "Account",
+};
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -26,7 +33,7 @@ export function Sidebar({
 
   return (
     <aside
-      className={`relative flex flex-col h-full bg-white border-r border-slate-200 transition-all duration-300 ease-in-out ${isCollapsed ? "w-[72px]" : "w-64"
+      className={`study-nav relative flex flex-col h-full bg-white border-r border-slate-200 transition-all duration-300 ease-in-out ${isCollapsed ? "w-[72px]" : "w-64"
         }`}
     >
       {/* Brand Header */}
@@ -36,25 +43,7 @@ export function Sidebar({
           onClick={onCloseMobile}
           className="flex items-center gap-3 overflow-hidden select-none group"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-indigo-600 to-indigo-800 text-white shadow-xs group-hover:shadow-md transition-shadow">
-            <BrainCircuit className="h-5 w-5" />
-          </div>
-
-          {!isCollapsed && (
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-base tracking-tight text-slate-900">
-                  EduMind
-                </span>
-                <span className="rounded-md bg-indigo-100 px-1.5 py-0.2 text-[10px] font-bold text-indigo-700 tracking-wider">
-                  AI
-                </span>
-              </div>
-              <span className="text-[11px] font-medium text-slate-400 truncate">
-                Learning Platform
-              </span>
-            </div>
-          )}
+          <Brand compact={isCollapsed} />
         </Link>
       </div>
 
@@ -69,38 +58,43 @@ export function Sidebar({
           const Icon = item.icon;
 
           return (
-            <Link
-              key={item.id}
-              href={item.href}
-              onClick={onCloseMobile}
-              title={isCollapsed ? item.label : undefined}
-              className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive
-                ? "bg-indigo-50/80 text-indigo-700 font-semibold shadow-2xs"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                } ${isCollapsed ? "justify-center px-0" : ""}`}
-            >
-              <Icon
-                className={`h-5 w-5 shrink-0 transition-colors ${isActive
-                  ? "text-indigo-600"
-                  : "text-slate-400 group-hover:text-slate-600"
-                  }`}
-              />
-
-              {!isCollapsed && (
-                <div className="flex flex-1 items-center justify-between min-w-0">
-                  <span className="truncate">{item.label}</span>
-                  {item.badge && (
-                    <Badge
-                      variant={item.badgeVariant || "default"}
-                      size="sm"
-                      className="ml-auto"
-                    >
-                      {item.badge}
-                    </Badge>
-                  )}
-                </div>
+            <Fragment key={item.id}>
+              {!isCollapsed && sections[item.id] && (
+                <p className="nav-section">{sections[item.id]}</p>
               )}
-            </Link>
+              <Link
+                aria-current={isActive ? "page" : undefined}
+                href={item.href}
+                onClick={onCloseMobile}
+                title={isCollapsed ? item.label : undefined}
+                className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive
+                  ? "bg-indigo-50/80 text-indigo-700 font-semibold shadow-2xs"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  } ${isCollapsed ? "justify-center px-0" : ""}`}
+              >
+                <Icon
+                  className={`h-5 w-5 shrink-0 transition-colors ${isActive
+                    ? "text-indigo-600"
+                    : "text-slate-400 group-hover:text-slate-600"
+                    }`}
+                />
+
+                {!isCollapsed && (
+                  <div className="flex flex-1 items-center justify-between min-w-0">
+                    <span className="truncate">{item.label}</span>
+                    {item.badge && (
+                      <Badge
+                        variant={item.badgeVariant || "default"}
+                        size="sm"
+                        className="ml-auto"
+                      >
+                        {item.badge}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+              </Link>
+            </Fragment>
           );
         })}
       </nav>

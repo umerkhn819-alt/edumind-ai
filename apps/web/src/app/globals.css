@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./study.css";
 
 :root {
   --background: #f8fafc;

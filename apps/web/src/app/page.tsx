@@ -90,7 +90,7 @@ export default function DashboardPage() {
         subtitle={
           dashboard && dashboard.due_flashcards_count > 0
             ? `You have ${dashboard.due_flashcards_count} flashcards ready for review and ${dashboard.pending_tasks_count} upcoming study tasks.`
-            : "Organize your courses, ask the Study Assistant, take practice quizzes, and track your progress in one place."
+            : "Choose a course to review, or ask your tutor a question about your notes."
         }
       />
 
@@ -112,7 +112,7 @@ export default function DashboardPage() {
         </div>
       ) : dashboard ? (
         <section aria-label="Learning Overview Metrics">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="study-metrics grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
             <Card>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between text-xs font-medium text-slate-500 uppercase tracking-wider">

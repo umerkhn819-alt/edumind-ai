@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 134" fill="none">
+  <circle cx="120" cy="68" r="62" fill="#e5ecff"/>
+  <circle cx="120" cy="68" r="50" fill="#d3dfff"/>
+  <g stroke="#8299e9">
+    <ellipse cx="120" cy="67" rx="110" ry="29" transform="rotate(-18 120 67)"/>
+    <ellipse cx="120" cy="67" rx="101" ry="34" transform="rotate(17 120 67)" stroke-dasharray="2 5"/>
+  </g>
+  <circle cx="34" cy="71" r="6" fill="#ff9e5b"/>
+  <circle cx="200" cy="65" r="4" fill="#526bf5"/>
+  <path fill="#314dd7" d="M63 10Q65 22 76 23Q65 24 63 36Q61 24 50 23Q61 22 63 10Z"/>
+  <path fill="#ff9350" d="M185 83Q187 99 201 100Q187 102 185 117Q183 102 169 100Q183 99 185 83Z"/>
+  <g transform="rotate(-9 120 68)">
+    <rect x="85" y="24" width="73" height="91" rx="10" fill="#172a7a"/>
+    <rect x="89" y="93" width="67" height="18" rx="7" fill="#fff8e9"/>
+    <path stroke="#d4b995" d="M99 105H155M108 100H155"/>
+    <path d="M85 102V25Q85 15 95 15H152Q158 15 158 21V94H95Q85 94 85 102" fill="#385bea"/>
+    <path fill="#263fb5" d="M95 15H101V94H95Z"/>
+    <path d="M133 100H145V124L139 119L133 124Z" fill="#ff9658"/>
+    <path stroke="#94aeff" stroke-width="2" d="M108 78H148M108 83H133"/>
+  </g>
+</svg>

@@ -22,9 +22,9 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`flex flex-col items-center justify-center text-center p-8 md:p-12 rounded-xl border border-dashed border-slate-200 bg-white/70 ${className}`}
+      className={`study-empty flex flex-col items-center justify-center text-center p-7 md:p-12 rounded-2xl border border-slate-200 bg-white ${className}`}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 mb-4 ring-8 ring-indigo-50/50">
+      <div className="study-orbit">
         <Icon className="h-7 w-7" strokeWidth={1.75} />
       </div>
 
@@ -34,7 +34,7 @@ export function EmptyState({
         </span>
       )}
 
-      <h3 className="text-base md:text-lg font-semibold text-slate-900 mb-1.5">
+      <h3 className="text-xl md:text-2xl tracking-tight font-semibold text-slate-900 mb-1.5">
         {title}
       </h3>
 

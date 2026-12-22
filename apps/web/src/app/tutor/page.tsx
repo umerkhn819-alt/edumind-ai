@@ -529,7 +529,7 @@ export default function TutorPage() {
             ) : messages.length === 0 && !streamingDraft ? (
               <div className="h-full flex flex-col justify-center items-center">
                 <div className="max-w-xl text-center space-y-4">
-                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-8 ring-indigo-50/50">
+                  <div className="study-orbit mx-auto">
                     <Sparkles className="h-7 w-7" />
                   </div>
 

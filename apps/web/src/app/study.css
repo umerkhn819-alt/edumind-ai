@@ -1,0 +1,158 @@
+@theme {
+  --color-indigo-50: #edf1ff;
+  --color-indigo-100: #dce5ff;
+  --color-indigo-200: #c1d0ff;
+  --color-indigo-400: #748df9;
+  --color-indigo-500: #4865ee;
+  --color-indigo-600: #304fe1;
+  --color-indigo-700: #223dc3;
+  --color-indigo-800: #1b3099;
+  --color-slate-50: #f5f7fc;
+  --color-slate-100: #edf1f8;
+  --color-slate-200: #dfe5ef;
+  --color-slate-400: #73809a;
+  --color-slate-500: #586681;
+  --color-slate-900: #111d3c;
+}
+::selection { background:#ffdaa8; color:#111d3c }
+:focus-visible { outline: 3px solid #637dfa; outline-offset: 3px }
+input, textarea { caret-color: #304fe1 }
+.edumind-brand { display:inline-flex; align-items:center; gap:10px; font-weight:700; font-size:23px; line-height:1; letter-spacing:-.04em; white-space:nowrap }
+.auth-page { min-height:100svh; background:white; display:grid; grid-template-columns: 50% 1fr; color:#111d3c }
+.auth-art {
+  background:#091769 url('/ascent.webp') center center / cover;
+  position:sticky; top:0; height:100svh; padding:clamp(30px,4vw,74px);
+  color:white; isolation:isolate; overflow:hidden;
+}
+.auth-art::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(#07135666,transparent 53%) }
+.auth-art p { margin-top:clamp(32px,7vh,100px); font-size:min(5vw,8vh); line-height:1.02; font-weight:550; letter-spacing:-.04em }
+.auth-art em { font-family:Georgia,serif; font-weight:400; color:#ffdbad; font-size:1.06em }
+.auth-panel { display:grid; place-items:center; padding:52px 9% }
+.auth-content { width:100%; max-width:410px }
+.auth-content h1 { font-weight:680; font-size:clamp(32px,3.2vw,48px); letter-spacing:-.04em; line-height:1.12 }
+.auth-content.signup h1 { font-size:clamp(29px,2.75vw,40px) }
+.auth-content > p { color:#586681; margin-top:12px; font-size:16px }
+.auth-content form { margin-top:38px; display:grid; gap:23px }
+.auth-content form > * { margin:0 }
+.auth-content label { font-size:14px; font-weight:560; margin-bottom:9px; color:#1d2a45 }
+.auth-content input { height:54px; padding-left:46px; font-size:16px; border:1px solid #cfd6e4; border-radius:12px; box-shadow:0 2px 3px #0a215006 }
+.auth-content input::placeholder { color:#67748b; font-size:15px }
+.auth-content input:focus { border-color:#3754e6 }
+.auth-content input + span { right:14px }
+.auth-content label + div > span:first-child { left:16px; color:#65728d }
+.auth-content label + div svg { width:19px; height:19px }
+.auth-content button[type=submit] { height:54px; border-radius:12px; margin-top:6px; font-weight:600; font-size:16px; flex-direction:row-reverse; gap:10px; box-shadow:0 6px 14px #2148da26 }
+.auth-content button[type=submit] span { transition:transform .2s }
+.auth-content button[type=submit]:hover span { transform:translateX(4px) }
+.auth-content .auth-switch { text-align:center; margin-top:30px; font-size:14px }
+.auth-switch a { color:#2846d3; font-weight:600; text-underline-offset:4px }
+.auth-switch a:hover { text-decoration:underline }
+.signup form { margin-top:26px; gap:15px }
+.signup input { height:48px }
+.study-nav { background:#fff; color:#192a60 }
+.study-nav .edumind-brand { font-size:20px }
+.study-nav .edumind-brand svg { color:#304fe1 }
+.study-nav nav { padding-top:26px }
+.study-nav nav a { border-radius:12px; padding-block:13px; margin-bottom:5px }
+.study-nav nav a[aria-current] { background:#233fc5; color:white; box-shadow:0 5px 12px #1f3cbd26 }
+.study-nav nav a[aria-current] svg { color:#fff }
+.study-nav > div:first-child, body header.sticky { height:76px; flex-shrink:0 }
+body header.sticky h2 { font-size:clamp(17px,1.55vw,24px); letter-spacing:-.035em }
+.study-hero {
+  isolation:isolate; position:relative; overflow:hidden; border-radius:22px;
+  background:#0a1963; color:white; padding:clamp(24px,3vw,46px);
+}
+.study-hero::before {
+  content:""; position:absolute; inset:0 0 0 auto; z-index:-1; width:59%;
+  background:url('/ascent.webp') center 63% / cover;
+  mask-image:linear-gradient(to right,transparent,#000 57%);
+}
+.study-hero > div { max-width:60% }
+.study-hero h1 { font-size:clamp(30px,3vw,48px); font-weight:580; letter-spacing:-.04em; line-height:1.12; margin-block:16px 10px; overflow-wrap:anywhere }
+.study-hero h1 em { font-family:Georgia,serif; color:#ffdbad; font-weight:400 }
+.study-hero a { display:inline-flex; gap:8px; align-items:center; padding:12px 17px; border-radius:11px; font-size:14px; font-weight:600; transition:background .2s }
+.study-hero a:first-child { background:white; color:#152c9b }
+.study-hero a:first-child:hover { background:#ffdbad }
+.study-hero a:last-child { background:#ffffff19; border:1px solid #ffffff52 }
+.study-hero a:last-child:hover { background:#ffffff30 }
+@media(max-width:1000px) {
+ .study-hero > div { max-width:85% }
+ .study-hero::before { opacity:.5 }
+}
+@media(max-width:760px) {
+ .auth-page { display:flex; flex-direction:column }
+ .auth-art { position:relative; height:clamp(164px,27svh,255px); background-position:50% 58%; padding:25px 7% }
+ .auth-art::before { background:linear-gradient(100deg,#071351df,transparent 88%) }
+ .auth-art p { font-size:clamp(25px,4.2svh,36px); margin-top:2.5svh }
+ .auth-art .edumind-brand { font-size:18px }
+ .auth-art svg { width:28px;height:28px }
+ .auth-panel { padding:36px 7% }
+ .auth-content form { gap:18px; margin-top:25px }
+ .auth-content > p { font-size:14px }
+ .study-hero > div { max-width:100% }
+ .study-hero::before { width:100%; opacity:.32 }
+ .study-hero a { padding:11px; font-size:13px }
+}
+@media(prefers-reduced-motion:reduce) {
+ *, *::before, *::after { transition-duration:0s !important; animation-duration:.01ms !important; animation-iteration-count:1 !important }
+}
+.study-orbit {
+  display:grid; place-items:center; width:220px; max-width:100%; height:124px; margin-bottom:20px;
+  background:url('/study-orbit.svg') center / contain no-repeat;
+}
+.study-orbit svg { color:white; transform:translate(4px,-17px) rotate(-9deg) }
+.study-empty { background:linear-gradient(155deg,#f8faff,white 52%); }
+.nav-section { font-size:11px; letter-spacing:.1em; font-weight:650; text-transform:uppercase; color:#61708e; padding:18px 12px 7px }
+.nav-section:first-child { padding-top:0 }
+.study-metrics > div > div > div:first-child { font-size:13px; font-weight:550; text-transform:none; letter-spacing:0; gap:3px }
+.study-metrics svg { width:34px; height:34px; flex-shrink:0; padding:8px; border-radius:11px; background:color-mix(in srgb,currentColor 10%,white) }
+.study-metrics .text-2xl { font-size:1.85rem; letter-spacing:-.035em; font-variant-numeric:tabular-nums }
+main h1.text-2xl, main h1.text-xl { font-size:clamp(24px,2.2vw,36px); letter-spacing:-.035em; line-height:1.2 }
+@media(max-height:850px) {
+ .study-nav nav a { padding-block:9px; margin-bottom:3px }
+ .nav-section { padding-top:10px }
+}
+@media(max-width:560px) {
+ .study-metrics > div > div { padding:14px }
+ .study-metrics > div > div > div:first-child { flex-direction:column-reverse; align-items:start; gap:9px; font-size:12px }
+ .study-metrics .text-2xl { font-size:1.45rem }
+ .auth-art::before { background:linear-gradient(100deg,#071351ef,#07135185 54%,transparent 80%) }
+ .auth-art p { font-size:clamp(24px,7.5vw,33px) }
+}
+.study-metrics { background:white; border:1px solid #dfe5ef; border-radius:18px; gap:0; padding:20px 0; row-gap:20px }
+.study-metrics > div { border:0; box-shadow:none; background:transparent; border-radius:0 }
+.study-metrics > div + div { border-left:1px solid #e0e6f1 }
+.study-metrics > div > div { padding:0 clamp(15px,2vw,32px) }
+.study-metrics .text-2xl { letter-spacing:-.04em; margin-top:6px; font-weight:620 }
+.desk-title { font-family:Georgia,serif; font-size:30px; letter-spacing:-.035em; margin-bottom:14px }
+.study-desk { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.study-desk a {
+  --cover:#3457ce; --paper:#e2eaff; --ink:#192e74;
+  display:flex; gap:20px; align-items:center; position:relative;
+  background:var(--paper); color:var(--ink); padding:26px 20px 26px 26px;
+  border-radius:16px; line-height:1.25; transition:transform .2s;
+}
+.study-desk a:nth-child(2) { --cover:#15816d; --paper:#dbf2eb; --ink:#104c43 }
+.study-desk a:nth-child(3) { --cover:#c6552e; --paper:#ffead7; --ink:#79301a }
+.study-desk strong { font-size:17px; font-weight:630; letter-spacing:-.025em }
+.study-desk a > svg { margin-left:auto; flex-shrink:0; align-self:flex-start }
+.desk-book {
+  position:relative; flex:none; display:grid; place-items:center; padding-left:4px;
+  width:45px; height:57px; border-radius:5px 3px 3px 5px; color:white;
+  background:var(--cover); box-shadow:0 2px 0 white,0 4px 0 var(--cover),-4px 9px 10px #11235326;
+  transform:rotate(-10deg); transition:transform .32s cubic-bezier(.16,1,.3,1);
+}
+.desk-book::before { content:""; position:absolute; inset:0 auto 0 5px; border-left:1px solid #ffffff63 }
+.desk-book::after { content:""; position:absolute; bottom:-10px; right:8px; width:7px; height:10px; background:var(--ink); clip-path:polygon(0 0,100% 0,100% 100%,50% 68%,0 100%) }
+.study-desk a:nth-child(2) .desk-book { transform:rotate(7deg) }
+.study-desk a:hover .desk-book, .study-desk a:focus-visible .desk-book { transform:translateY(-5px) rotate(0) }
+@media(max-width:1279px) {
+ .study-metrics > div:nth-child(3) { border-left:0 }
+ .study-desk a { flex-direction:column; align-items:flex-start; padding:22px }
+ .study-desk a > svg { position:absolute; top:18px; right:18px }
+}
+@media(max-width:660px) {
+ .study-desk { grid-template-columns:1fr; gap:12px }
+ .study-desk a { flex-direction:row; align-items:center; padding:20px 34px 20px 20px }
+ .desk-book { width:37px; height:47px }
+}

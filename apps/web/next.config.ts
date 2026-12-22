@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       return [{ source: "/api/v1/:path*", destination: `${origin}/api/v1/:path*` }];
     },
   }),
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
