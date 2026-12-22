@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
   Send,
   ChevronDown,
   AlertCircle,
@@ -30,7 +29,6 @@ import { CitationCards } from "@/components/tutor/citation-cards";
 import { ConversationList } from "@/components/tutor/conversation-list";
 import { SourcesPanel } from "@/components/tutor/sources-panel";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 
 interface StreamingDraft {
@@ -382,27 +380,10 @@ export default function TutorPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8.5rem)] min-h-[580px] gap-4 pb-2">
+    <div className="tutor-room flex flex-col h-[calc(100vh-8.5rem)] min-h-[580px] gap-4 pb-2">
       {/* Top Context Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold text-slate-900">
-                Study Assistant
-              </h2>
-              <Badge variant="primary" size="sm">
-                Course-Based Answers
-              </Badge>
-            </div>
-            <p className="text-xs text-slate-500">
-              Clear explanations with references to your notes and slides
-            </p>
-          </div>
-        </div>
+        <h1>Study Assistant</h1>
 
         {/* Course & Mode Selectors */}
         <div className="flex flex-wrap items-center gap-2">
@@ -528,31 +509,31 @@ export default function TutorPage() {
               </div>
             ) : messages.length === 0 && !streamingDraft ? (
               <div className="h-full flex flex-col justify-center items-center">
-                <div className="max-w-xl text-center space-y-4">
-                  <div className="study-orbit mx-auto">
-                    <Sparkles className="h-7 w-7" />
-                  </div>
+                <div className="tutor-start max-w-xl text-center space-y-4">
+                  <div className="tutor-star mx-auto" aria-hidden="true" />
 
                   <div className="space-y-1.5">
                     <h3 className="text-lg font-bold text-slate-900 tracking-tight">
-                      Ask about {activeCourse?.code}: {activeCourse?.title}
+                      What would you like to understand?
                     </h3>
                     <p className="text-sm text-slate-500 leading-relaxed">
-                      Every answer is built from your uploaded course materials
-                      and links back to the exact pages or slides.
+                      Ask about {activeCourse?.title} with references to your notes.
                     </p>
                   </div>
 
                   <div className="space-y-2 pt-2 text-left">
                     <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                      Starter questions:
+                      Try a question
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {SUGGESTED_PROMPTS.map((promptText, idx) => (
                         <button
                           key={idx}
                           type="button"
-                          onClick={() => setInputMessage(promptText)}
+                          onClick={event => {
+                            setInputMessage(promptText);
+                            event.currentTarget.closest(".tutor-room")?.querySelector<HTMLInputElement>("form input")?.focus();
+                          }}
                           className="p-3 rounded-lg border border-slate-200 bg-slate-50/60 hover:bg-indigo-50/50 hover:border-indigo-200 text-left transition-colors cursor-pointer group"
                         >
                           <p className="text-xs text-slate-700 font-medium line-clamp-2 leading-relaxed group-hover:text-indigo-900">
@@ -643,6 +624,7 @@ export default function TutorPage() {
             <div className="flex items-center gap-2">
               <input
                 type="text"
+                aria-label="Ask your study assistant"
                 value={inputMessage}
                 disabled={isStreaming}
                 onChange={(e) => setInputMessage(e.target.value)}

@@ -75,7 +75,7 @@ export function AppShell({ children }: AppShellProps) {
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-50 font-sans text-slate-900 antialiased">
+    <div className="workspace flex h-dvh w-full overflow-hidden bg-slate-50 font-sans text-slate-900 antialiased">
       {/* Desktop Persistent Sidebar */}
       <div className="hidden md:flex h-full shrink-0">
         <Sidebar
@@ -120,7 +120,7 @@ export function AppShell({ children }: AppShellProps) {
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         <Header onOpenMobileNav={() => setIsMobileOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+        <main data-page={pathname} className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>

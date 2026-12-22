@@ -199,7 +199,7 @@ export default function ExamsPage() {
             Exams & Quizzes
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Create practice quizzes and timed exams based on your uploaded course materials.
+            {assessments.length} {assessments.length === 1 ? "assessment" : "assessments"} in view
           </p>
         </div>
 
@@ -386,9 +386,10 @@ export default function ExamsPage() {
           }
         />
       ) : view.type === "list" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {assessments.map((assmt) => (
-            <Card key={assmt.id} className="flex flex-col justify-between">
+        <div className="exam-papers">
+          {assessments.map((assmt, number) => (
+            <Card key={assmt.id} className="exam-paper">
+              <span className="paper-number">No. {String(number + 1).padStart(2, "0")}</span>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   {assmt.course_code ? (

@@ -130,6 +130,27 @@ describe("Flashcards, Planner, Analytics, and Settings Flows", () => {
     vi.mocked(coursesApi.list).mockResolvedValue([COURSE]);
   });
 
+  it("previews, switches and filters cards without submitting a review", async () => {
+    const user = userEvent.setup();
+    vi.mocked(flashcardsApi.list).mockResolvedValue({
+      items: [DUE_CARD, { ...DUE_CARD, id: "other", topic: "Terms", front_question: "What is a term?" }],
+      total: 2,
+      due_count: 2,
+    });
+    render(<FlashcardsPage />);
+    await screen.findByText(DUE_CARD.front_question);
+    expect(screen.queryByText(DUE_CARD.back_answer)).not.toBeInTheDocument();
+    await user.click(screen.getByText("Show answer"));
+    expect(screen.getByText(DUE_CARD.back_answer)).toBeVisible();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByText("What is a term?")).toBeVisible();
+    expect(screen.queryByText(DUE_CARD.back_answer)).not.toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Search cards" }), "quorum");
+    expect(screen.getByText(DUE_CARD.front_question)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Next card" })).toBeDisabled();
+    expect(flashcardsApi.review).not.toHaveBeenCalled();
+  });
+
   it("reviews a due flashcard with FSRS Good rating", async () => {
     vi.mocked(flashcardsApi.list).mockResolvedValue({
       items: [DUE_CARD],
@@ -230,6 +251,12 @@ describe("Flashcards, Planner, Analytics, and Settings Flows", () => {
     render(<PlannerPage />);
 
     expect(await screen.findByText("Finals Prep")).toBeInTheDocument();
+    const week = screen.getByRole("region", { name: "Weekly agenda" });
+    const currentWeek = week.querySelector("h2")?.textContent;
+    await user.click(screen.getByRole("button", { name: "Next week" }));
+    expect(week.querySelector("h2")?.textContent).not.toBe(currentWeek);
+    await user.click(screen.getByRole("button", { name: "Today" }));
+    expect(week.querySelector("h2")?.textContent).toBe(currentWeek);
     expect(screen.getByText("Reinforce 'Raft Safety' (CS 401)")).toBeInTheDocument();
 
     await user.click(

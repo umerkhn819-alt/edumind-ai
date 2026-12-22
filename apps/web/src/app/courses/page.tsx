@@ -145,14 +145,14 @@ export default function CoursesPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">
-              My Academic Courses
+              My courses
             </h1>
             <Badge variant="primary" size="sm">
               {courses.length} Active
             </Badge>
           </div>
           <p className="text-xs md:text-sm text-slate-500">
-            Organize your courses, syllabi, and study workspaces.
+            Open a course cover to browse its materials.
           </p>
         </div>
 
@@ -282,7 +282,7 @@ export default function CoursesPage() {
           }
         />
       ) : filteredCourses.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="course-shelves">
           {filteredCourses.map((course) => (
             <ApiCourseCard
               key={course.id}

@@ -1,42 +1,46 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
   BookOpen,
-  Edit3,
   Layers,
   Loader2,
   Play,
   Plus,
   Sparkles,
-  Trash2,
 } from "lucide-react";
 import { coursesApi, flashcardsApi } from "@/lib/api-client";
 import type { ApiCourse, ApiFlashcard } from "@/types/api";
 import { FlashcardReviewSession } from "@/components/flashcards/flashcard-review-session";
-import { Badge } from "@/components/ui/badge";
+import { DeckBrowser } from "@/components/flashcards/deck-browser";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export default function FlashcardsPage() {
+  return (
+    <Suspense fallback={<p role="status">Loading...</p>}>
+      <FlashcardsQuery />
+    </Suspense>
+  );
+}
+
+function FlashcardsQuery() {
+  const params = useSearchParams();
+  const course = params?.get("course_id") ?? "";
+  const due = params?.get("due_only") === "true";
+  return <Flashcards key={course + String(due)} course={course} due={due} />;
+}
+
+function Flashcards({ course, due }: { course: string; due: boolean }) {
   const [courses, setCourses] = useState<ApiCourse[]>([]);
   const [cards, setCards] = useState<ApiFlashcard[]>([]);
   const [dueCount, setDueCount] = useState(0);
-  const [courseFilter, setCourseFilter] = useState(() => {
-    if (typeof window !== "undefined") {
-      return new URLSearchParams(window.location.search).get("course_id") || "";
-    }
-    return "";
-  });
-  const [dueOnly, setDueOnly] = useState(() => {
-    if (typeof window !== "undefined") {
-      return new URLSearchParams(window.location.search).get("due_only") === "true";
-    }
-    return false;
-  });
+  const [courseFilter, setCourseFilter] = useState(course);
+  const [dueOnly, setDueOnly] = useState(due);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -147,6 +151,7 @@ export default function FlashcardsPage() {
   };
 
   const openEditModal = (card: ApiFlashcard) => {
+    document.querySelector(".deck-heading")?.scrollIntoView({ block: "start" });
     setEditingCard(card);
     setManualCourseId(card.course_id);
     setManualTopic(card.topic);
@@ -224,11 +229,10 @@ export default function FlashcardsPage() {
         courseId: courseFilter || undefined,
         dueOnly: true,
       });
-      if (dueRes.items.length > 0) {
-        setReviewQueue(dueRes.items);
-      }
+      if (dueRes.items.length > 0) setReviewQueue(dueRes.items);
+      else setError("No cards are due right now.");
     } catch {
-      // ignore
+      setError("Unable to start a review. Please try again.");
     }
   };
 
@@ -247,15 +251,15 @@ export default function FlashcardsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="flash-page space-y-6 pb-10">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="deck-heading">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
             Flashcards
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Review concepts on a smart schedule or create cards directly from your course materials.
+            {cards.length} {cards.length === 1 ? "card" : "cards"} in view &middot; {dueCount} due for review
           </p>
         </div>
 
@@ -272,15 +276,16 @@ export default function FlashcardsPage() {
               <Button
                 variant="secondary"
                 onClick={() => {
+                  if (courseFilter) setAiCourseId(courseFilter);
                   setShowAiForm((v) => !v);
                   setShowManualForm(false);
                 }}
                 icon={<Sparkles className="h-4 w-4 text-indigo-600" />}
               >
-                AI Generate
+                Generate with AI
               </Button>
               <Button
-                disabled={dueCount === 0}
+                disabled={isLoading || dueCount === 0}
                 onClick={() => void startDueSession()}
                 icon={<Play className="h-4 w-4" />}
               >
@@ -293,7 +298,7 @@ export default function FlashcardsPage() {
 
       {/* Filters & Summary Strip */}
       {courses.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <div className="deck-filters">
           <div className="flex flex-wrap items-center gap-3">
             <select
               aria-label="Filter flashcards by course"
@@ -301,7 +306,7 @@ export default function FlashcardsPage() {
               onChange={(e) => {
                 const cid = e.target.value;
                 setCourseFilter(cid);
-                void loadData(cid || undefined, dueOnly);
+                setIsLoading(true);
               }}
               className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800"
             >
@@ -320,21 +325,11 @@ export default function FlashcardsPage() {
                 onChange={(e) => {
                   const next = e.target.checked;
                   setDueOnly(next);
-                  void loadData(courseFilter || undefined, next);
+                  setIsLoading(true);
                 }}
               />
-              Show Due for Review Only
+              Due only
             </label>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs text-slate-600">
-            <span>
-              <strong>{cards.length}</strong> shown
-            </span>
-            <span>·</span>
-            <span className="text-indigo-700 font-semibold">
-              {dueCount} due now
-            </span>
           </div>
         </div>
       )}
@@ -584,69 +579,7 @@ export default function FlashcardsPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {cards.map((card) => (
-            <Card key={card.id} className="flex flex-col justify-between">
-              <CardContent className="p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    {card.course_code && (
-                      <Badge variant="primary" size="sm">
-                        {card.course_code}
-                      </Badge>
-                    )}
-                    <Badge variant="purple" size="sm">
-                      {card.topic}
-                    </Badge>
-                  </div>
-                  <Badge variant={card.is_due ? "warning" : "success"} size="sm">
-                    {card.is_due ? "Due Now" : card.state_label}
-                  </Badge>
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="text-sm font-semibold text-slate-900 line-clamp-3">
-                    {card.front_question}
-                  </div>
-                  <div className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-2.5 line-clamp-3">
-                    {card.back_answer}
-                  </div>
-                </div>
-
-                {card.source_reference && (
-                  <div className="text-[11px] text-slate-400">
-                    Source: {card.source_reference}
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] text-slate-500">
-                  <span>
-                    {card.review_count} reviews · Next{" "}
-                    {new Date(card.due_at).toLocaleDateString()}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(card)}
-                      aria-label={`Edit card ${card.topic}`}
-                      className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDeleteCard(card.id)}
-                      aria-label={`Delete card ${card.topic}`}
-                      className="p-1.5 rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <DeckBrowser cards={cards} onEdit={openEditModal} onDelete={handleDeleteCard} />
       )}
     </div>
   );

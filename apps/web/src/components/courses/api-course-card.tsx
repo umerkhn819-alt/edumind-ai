@@ -1,3 +1,4 @@
+import { CourseCover } from "./course-cover";
 import Link from "next/link";
 import {
   FileText,
@@ -5,7 +6,6 @@ import {
   Pencil,
   Trash2,
   ArrowRight,
-  BookOpen,
 } from "lucide-react";
 import type { ApiCourse } from "@/types/api";
 import { Badge } from "@/components/ui/badge";
@@ -17,42 +17,20 @@ interface ApiCourseCardProps {
   onDelete?: (course: ApiCourse) => void;
 }
 
-const ACCENT_STYLES: Array<{
-  border: string;
-  badge: "primary" | "info" | "success" | "purple";
-}> = [
-  { border: "hover:border-indigo-300", badge: "primary" },
-  { border: "hover:border-sky-300", badge: "info" },
-  { border: "hover:border-emerald-300", badge: "success" },
-  { border: "hover:border-purple-300", badge: "purple" },
-];
-
-function getAccentForCode(code: string) {
-  let hash = 0;
-  for (let i = 0; i < code.length; i += 1) {
-    hash = (hash + code.charCodeAt(i)) % ACCENT_STYLES.length;
-  }
-  return ACCENT_STYLES[hash];
-}
-
 export function ApiCourseCard({
   course,
   showActions = false,
   onEdit,
   onDelete,
 }: ApiCourseCardProps) {
-  const accent = getAccentForCode(course.code);
-
   return (
     <div
-      className={`group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:shadow-sm ${accent.border}`}
+      className="course-volume group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:shadow-sm hover:border-indigo-300"
     >
       <div>
+        <CourseCover id={course.id} code={course.code} />
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant={accent.badge} size="md">
-              {course.code}
-            </Badge>
             {course.is_owner ? (
               <Badge variant="neutral" size="sm">
                 Owner
@@ -127,10 +105,9 @@ export function ApiCourseCard({
             <ArrowRight className="h-3 w-3" />
           </Link>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-            <BookOpen className="h-3 w-3" />
-            Active
-          </span>
+          <Link href={`/library?course_id=${encodeURIComponent(course.id)}`} className="inline-flex items-center gap-1 font-semibold text-indigo-700">
+            Materials <ArrowRight size={14} />
+          </Link>
         )}
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   FolderArchive,
   UploadCloud,
@@ -13,7 +14,8 @@ import {
   RefreshCw,
   Trash2,
   Eye,
-  Info,
+  LayoutGrid,
+  List,
 } from "lucide-react";
 import { ApiClientError, coursesApi, documentsApi } from "@/lib/api-client";
 import type { ApiCourse, ApiDocument } from "@/types/api";
@@ -91,12 +93,27 @@ function StatusBadge({ status }: { status: ApiDocument["processing_status"] }) {
 }
 
 export default function LibraryPage() {
+  return (
+    <Suspense fallback={<p role="status">Loading...</p>}>
+      <LibraryQuery />
+    </Suspense>
+  );
+}
+
+function LibraryQuery() {
+  const params = useSearchParams();
+  const course = params?.get("course_id") ?? "";
+  return <Library key={course} course={course} />;
+}
+
+function Library({ course }: { course: string }) {
+  const [shelf, setShelf] = useState(true);
   const [courses, setCourses] = useState<ApiCourse[]>([]);
   const [documents, setDocuments] = useState<ApiDocument[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [offset, setOffset] = useState(0);
 
-  const [selectedCourseId, setSelectedCourseId] = useState("");
+  const [selectedCourseId, setSelectedCourseId] = useState(course);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -309,8 +326,7 @@ export default function LibraryPage() {
             </Badge>
           </div>
           <p className="text-xs md:text-sm text-slate-500">
-            Upload PDFs, PowerPoint decks, and Word notes so EduMind can organize
-            them for your Study Assistant, quizzes, and flashcards.
+            PDF, PowerPoint and Word files. Scanned PDFs need a text layer.
           </p>
         </div>
 
@@ -322,19 +338,6 @@ export default function LibraryPage() {
         >
           Upload Document
         </Button>
-      </div>
-
-      {/* Material Preparation Info Banner */}
-      <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs text-indigo-900">
-        <Info className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-        <div>
-          <span className="font-semibold text-indigo-950">
-            How Study Materials Work:
-          </span>{" "}
-          Uploaded files are securely saved and organized by page and section so
-          you can ask questions and build quizzes from them. Scanned image-only
-          PDFs are currently not supported.
-        </div>
       </div>
 
       {/* Feedback Banner */}
@@ -364,7 +367,7 @@ export default function LibraryPage() {
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by filename or course..."
+              aria-label="Search library" placeholder="Search by filename or course..."
               leadingIcon={<Search className="h-4 w-4" />}
             />
           </div>
@@ -378,7 +381,7 @@ export default function LibraryPage() {
             }}
             className="h-9.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-hidden"
           >
-            <option value="">All Accessible Courses</option>
+            <option value="">All courses</option>
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
                 {course.code} — {course.title}
@@ -455,7 +458,11 @@ export default function LibraryPage() {
         </div>
       ) : filteredDocs.length > 0 ? (
         <div className="space-y-3">
-          <div className="rounded-xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
+          <div className="library-views">
+            <button aria-pressed={shelf} onClick={() => setShelf(true)}><LayoutGrid size={16} /> Shelf</button>
+            <button aria-pressed={!shelf} onClick={() => setShelf(false)}><List size={16} /> List</button>
+          </div>
+          <div className={shelf ? "shelf" : "rounded-xl border border-slate-200 bg-white overflow-hidden"}>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
@@ -474,6 +481,7 @@ export default function LibraryPage() {
                     return (
                       <tr
                         key={doc.id}
+                        data-format={getFormatLabel(doc.mime_type, doc.filename)}
                         className="hover:bg-slate-50/70 transition-colors"
                       >
                         <td className="py-3.5 px-4">

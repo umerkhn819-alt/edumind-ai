@@ -140,7 +140,7 @@ export function FlashcardReviewSession({
         </div>
       )}
 
-      <Card className="border-indigo-200/80 shadow-sm">
+      <Card className="review-paper">
         <CardContent className="p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -159,7 +159,7 @@ export function FlashcardReviewSession({
             </Badge>
           </div>
 
-          <div className="py-4">
+          <div className="review-prompt">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
               Prompt
             </div>

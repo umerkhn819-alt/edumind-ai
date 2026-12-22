@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { User, Sparkles, ShieldCheck, Save, Check, AlertCircle } from "lucide-react";
+import { User, Sparkles, Save, Check, AlertCircle } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import type { ApiUser, TutorMode, UserPreferencesUpdatePayload } from "@/types/api";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 interface SettingsFormProps {
   user: ApiUser | null;
@@ -54,13 +53,13 @@ function SettingsForm({ user, onSaveProfile }: SettingsFormProps) {
   };
 
   return (
-    <div className="max-w-4xl space-y-6 pb-10">
+    <div className="preferences space-y-6 pb-10">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
-          Settings & Preferences
+          Settings
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          Update your profile, daily study goal, and default Study Assistant style.
+          {user?.full_name} &middot; {user?.email}
         </p>
       </div>
 
@@ -154,9 +153,7 @@ function SettingsForm({ user, onSaveProfile }: SettingsFormProps) {
                   Default Study Assistant Style
                 </CardTitle>
               </div>
-              <Badge variant="purple" size="sm">
-                Course-aware
-              </Badge>
+
             </div>
             <CardDescription>
               Choose how you prefer explanations when starting a new Study Assistant chat.
@@ -202,27 +199,13 @@ function SettingsForm({ user, onSaveProfile }: SettingsFormProps) {
         </Card>
 
         {/* Account & Privacy Summary */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4.5 w-4.5 text-emerald-600" />
-              <CardTitle className="text-base">
-                Your Study Workspace
-              </CardTitle>
-            </div>
-            <CardDescription>
-              What is included with your EduMind AI account.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="success">Private cloud sync</Badge>
-              <Badge variant="info">PDF, PowerPoint & Word support</Badge>
-              <Badge variant="primary">Source-cited Study Assistant</Badge>
-              <Badge variant="purple">Smart Review Schedule</Badge>
-            </div>
-          </CardContent>
-        </Card>
+        <section className="goal-preview" aria-label="Study goal preview">
+          <div>
+            <h2>Weekly study goal</h2>
+            <p>Based on your daily target across seven days.</p>
+          </div>
+          <output>{Number((dailyHours * 7).toFixed(2))} <span>hours / week</span></output>
+        </section>
 
         <div className="flex items-center justify-end gap-3">
           {savedBanner && (

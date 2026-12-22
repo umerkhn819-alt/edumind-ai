@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   Menu,
   Search,
@@ -18,45 +18,6 @@ interface HeaderProps {
   onOpenMobileNav: () => void;
 }
 
-const pageTitles: Record<string, { title: string; subtitle: string }> = {
-  "/": {
-    title: "Dashboard",
-    subtitle: "Your courses, upcoming tasks, reviews, and progress at a glance",
-  },
-  "/courses": {
-    title: "My Courses",
-    subtitle: "Manage your courses, study materials, and progress",
-  },
-  "/tutor": {
-    title: "Study Assistant",
-    subtitle: "Ask questions and get clear answers sourced from your course materials",
-  },
-  "/library": {
-    title: "Study Library",
-    subtitle: "Upload and organize lecture notes, slides, and readings",
-  },
-  "/exams": {
-    title: "Exams & Quizzes",
-    subtitle: "Practice quizzes, timed exams, and detailed answer reviews",
-  },
-  "/flashcards": {
-    title: "Flashcards",
-    subtitle: "Smart review cards tailored to your course materials",
-  },
-  "/planner": {
-    title: "Study Planner",
-    subtitle: "Study plans, daily goals, and recommended revision tasks",
-  },
-  "/progress": {
-    title: "Progress & Insights",
-    subtitle: "Topic mastery, score trends, and your performance forecast",
-  },
-  "/settings": {
-    title: "Settings",
-    subtitle: "Profile, study goals, and Study Assistant preferences",
-  },
-};
-
 function getInitials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
   if (parts.length === 0 || !parts[0]) {
@@ -69,18 +30,12 @@ function getInitials(fullName: string): string {
 }
 
 export function Header({ onOpenMobileNav }: HeaderProps) {
-  const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [query, setQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  const currentInfo = pageTitles[pathname] || {
-    title: "EduMind AI",
-    subtitle: "Intelligent Learning Platform",
-  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -125,7 +80,7 @@ export function Header({ onOpenMobileNav }: HeaderProps) {
   const initials = getInitials(displayName);
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/95 px-4 md:px-6 backdrop-blur-xs">
+    <header className="workspace-bar sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/95 px-4 md:px-6 backdrop-blur-xs">
       {/* Left: Mobile trigger & Page Title */}
       <div className="flex items-center gap-3">
         <button
@@ -137,14 +92,9 @@ export function Header({ onOpenMobileNav }: HeaderProps) {
           <Menu className="h-5 w-5" />
         </button>
 
-        <div>
-          <h2 className="text-base md:text-lg font-semibold tracking-tight text-slate-900 leading-none">
-            {currentInfo.title}
-          </h2>
-          <p className="hidden md:block text-xs text-slate-500 mt-1 line-clamp-1">
-            {currentInfo.subtitle}
-          </p>
-        </div>
+        <time className="workspace-date" suppressHydrationWarning>
+          {new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
+        </time>
       </div>
 
       {/* Right: Quick Workspace Jump, AI Action, Flashcards Link, User Profile & Logout */}
@@ -159,7 +109,7 @@ export function Header({ onOpenMobileNav }: HeaderProps) {
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
-            placeholder="Jump to page (e.g. Exams, Tutor)..."
+            placeholder="Jump to a page"
             aria-label="Quick navigation search"
             className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-14 text-xs text-slate-800 placeholder:text-slate-400 transition-colors focus:outline-hidden focus:border-indigo-400 focus:bg-white"
           />
@@ -176,7 +126,7 @@ export function Header({ onOpenMobileNav }: HeaderProps) {
                   <button
                     key={item.id}
                     type="button"
-                    onMouseDown={() => {
+                    onClick={() => {
                       router.push(item.href);
                       setQuery("");
                     }}

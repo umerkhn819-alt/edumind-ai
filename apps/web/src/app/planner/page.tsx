@@ -1,5 +1,7 @@
 "use client";
 
+import { WeekAgenda, dayKey } from "@/components/week-agenda";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -236,7 +238,7 @@ export default function PlannerPage() {
     }
   };
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = dayKey(new Date());
 
   return (
     <div className="space-y-6 pb-10">
@@ -244,7 +246,7 @@ export default function PlannerPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Study Planner</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Set daily and weekly study targets, manage course schedules, and act on adaptive revision recommendations.
+            Choose a day to see your agenda.
           </p>
         </div>
 
@@ -263,47 +265,7 @@ export default function PlannerPage() {
         </div>
       )}
 
-      {/* Summary Cards */}
-      {overview && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-xs font-semibold text-slate-500">Study Plans</div>
-              <div className="text-2xl font-bold text-slate-900 mt-1">
-                {overview.plans.length}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-xs font-semibold text-slate-500">Total Tasks</div>
-              <div className="text-2xl font-bold text-slate-900 mt-1">
-                {overview.total_tasks}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-xs font-semibold text-slate-500">Completed</div>
-              <div className="text-2xl font-bold text-emerald-600 mt-1">
-                {overview.completed_tasks}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-xs font-semibold text-slate-500">Overdue</div>
-              <div
-                className={`text-2xl font-bold mt-1 ${
-                  overview.overdue_tasks > 0 ? "text-rose-600" : "text-slate-900"
-                }`}
-              >
-                {overview.overdue_tasks}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      {overview && <WeekAgenda overview={overview} />}
 
       {/* Plan Form */}
       {showPlanForm && (
@@ -503,7 +465,7 @@ export default function PlannerPage() {
           }
         />
       ) : (
-        <div className="space-y-5">
+        <div className="plan-ledger space-y-5">
           {overview.plans.map((plan) => (
             <Card key={plan.id}>
               <CardHeader className="border-b border-slate-100">
@@ -665,6 +627,7 @@ export default function PlannerPage() {
                       return (
                         <div
                           key={task.id}
+                          id={`task-${task.id}`}
                           className="py-3 flex flex-wrap items-center justify-between gap-3"
                         >
                           <div className="flex items-start gap-3 min-w-0 flex-1">

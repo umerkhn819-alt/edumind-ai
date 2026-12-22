@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
 } from "lucide-react";
 import { mainNavigationItems } from "./navigation-items";
 import { Badge } from "@/components/ui/badge";
@@ -99,30 +98,7 @@ export function Sidebar({
         })}
       </nav>
 
-      {/* Sidebar Footer: Planner Shortcut & Collapse Button */}
-      <div className="p-3 border-t border-slate-100 space-y-2">
-        {!isCollapsed && (
-          <Link
-            href="/planner"
-            onClick={onCloseMobile}
-            className="block rounded-lg bg-slate-50 hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-200 p-3 transition-colors"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-white shrink-0 shadow-2xs">
-                <CalendarDays className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-slate-900">
-                  Study Planner
-                </div>
-                <div className="text-[11px] text-slate-500 truncate">
-                  Daily goals & smart reviews
-                </div>
-              </div>
-            </div>
-          </Link>
-        )}
-
+      <div className="rail-foot">
         <button
           type="button"
           onClick={onToggleCollapse}

@@ -141,7 +141,7 @@ export default function ProgressPage() {
             Progress & Insights
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Track your topic mastery over time, see your performance forecast, and follow your personalized study plan.
+            Your results, study habits and topics to revisit.
           </p>
         </div>
 
@@ -163,7 +163,7 @@ export default function ProgressPage() {
       </div>
 
       {/* Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="performance-strip">
         <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">

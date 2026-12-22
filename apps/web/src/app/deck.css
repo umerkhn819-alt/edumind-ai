@@ -1,0 +1,84 @@
+.deck-heading, .deck-filters, .sheet-top, .card-record, .deck-index h2 {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.deck-heading { margin-bottom:22px; scroll-margin-top:18px }
+.deck-heading button { border-radius:10px; font-size:14px; height:42px; padding-inline:16px }
+.deck-heading button:nth-child(2) { background:#e7ebff; color:#2841ac }
+.deck-filters { border-block:1px solid var(--rule); padding:13px 0; margin-bottom:30px }
+.deck-filters > div { width:100%; gap:22px }
+.deck-filters select { border:0; background:transparent; font-weight:600; padding:0 24px 0 0; height:30px; max-width:min(58%,380px) }
+.deck-filters input { appearance:none; width:36px; height:21px; border-radius:16px; background:#bcc2ca; cursor:pointer; transition:background .2s }
+.deck-filters input::before { content:""; display:block; width:15px; height:15px; margin:3px; background:white; border-radius:50%; transition:transform .2s }
+.deck-filters input:checked { background:var(--cobalt) }
+.deck-filters input:checked::before { transform:translateX(15px) }
+.deck-layout { display:grid; grid-template-columns:minmax(0,1.92fr) minmax(275px,1fr); gap:clamp(30px,3.6vw,68px); align-items:start }
+.deck-stage { min-width:0 }
+.paper-stack { position:relative; isolation:isolate; margin:0 0 34px }
+.paper-stack::before,.paper-stack::after {
+  content:""; position:absolute; inset:10% 2.5% -8px; background:#d1dcff; border:1px solid #a5b5e3; border-radius:22px; z-index:-1;
+}
+.paper-stack::after { inset:15% 5% -15px; background:#fffaf2; border-color:#ded5c6; z-index:-2; box-shadow:0 14px 24px -12px #162c5829 }
+.study-sheet {
+  display:flex; flex-direction:column; align-items:center; width:100%; min-height:clamp(350px,42vh,500px);
+  padding:clamp(23px,2.5vw,40px); border-radius:22px; text-align:center;
+  background:#142957; color:#fff9eb; position:relative; overflow:hidden; isolation:isolate;
+  transition:background .28s;
+}
+.study-sheet::before,.study-sheet::after {
+  content:""; position:absolute; width:55%; aspect-ratio:1; background:url('/orrery.svg') center/contain no-repeat;
+  bottom:-35%; right:-19%; opacity:.58; mask-image:linear-gradient(135deg,transparent 28%,#000 48%); z-index:-1; transition:transform .75s cubic-bezier(.16,1,.3,1);
+}
+.study-sheet::after { width:36%; top:-24%; left:-18%; opacity:.24 }
+.study-sheet[aria-pressed=true] { background:#123f41 }
+.study-sheet[aria-pressed=true]::before { transform:rotate(47deg) }
+.sheet-top { width:100%; font-size:13px; color:#e5eafe; text-align:left }
+.sheet-top > span:first-child { overflow-wrap:anywhere }
+.sheet-top span:last-child { font:600 11px var(--font-geist-mono),monospace; color:#ffd697; letter-spacing:.13em; text-transform:uppercase }
+.sheet-copy { margin:auto; max-width:24ch; padding:42px 0; font:normal clamp(28px,2.5vw,42px)/1.22 Georgia,serif; text-wrap:balance; letter-spacing:-.022em; overflow-wrap:anywhere; animation:turn-page .3s ease-out }
+.study-sheet[aria-pressed=true] .sheet-copy { font-size:clamp(23px,2vw,34px); max-width:36ch; white-space:pre-wrap }
+@keyframes turn-page { from { transform:perspective(520px) rotateX(-18deg) translateY(8px); opacity:.3 } }
+.flip-hint { display:inline-flex; align-items:center; gap:9px; background:#fff6e4; color:#12254f; font-size:14px; font-weight:600; padding:12px 20px; border-radius:24px; transition:background .2s }
+.study-sheet:hover .flip-hint { background:#ffdb9e }
+.deck-controls,.card-record button,.deck-controls button,.deck-list button,.deck-find { display:flex; align-items:center }
+.deck-controls { justify-content:center; gap:22px; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums }
+.deck-controls span span { color:var(--muted); font-weight:400 }
+.deck-controls button, .card-record button { justify-content:center; width:41px; height:41px; border:1px solid #d6dadb; border-radius:50%; background:white }
+.deck-controls button:disabled { opacity:.46 }
+.deck-controls button:enabled:hover,.card-record button:hover { color:var(--cobalt); border-color:currentColor }
+.card-record { border-top:1px solid var(--rule); margin-top:22px; padding-top:16px; gap:8px; color:var(--muted); font-size:13px }
+.card-record div { flex:1; overflow-wrap:anywhere }
+.card-record strong { color:var(--ink) }
+.card-record button:last-child:hover { color:#b21a37 }
+.deck-index h2,.deck-miss h2 { font:normal 27px/1.2 Georgia,serif; letter-spacing:-.025em }
+.deck-index h2 span,.deck-list button > span:first-child { font:500 13px var(--font-geist-mono),monospace; color:var(--muted) }
+.deck-find { background:white; border:1px solid #d6dbde; border-radius:10px; margin:16px 0 10px; padding:0 13px; gap:10px; color:var(--muted) }
+.deck-find input { font-size:14px; min-width:0; flex:1; height:42px; outline:none }
+.deck-find:focus-within { border-color:var(--cobalt); box-shadow:0 0 0 2px #304ed21c }
+.deck-list { overflow:auto; max-height:clamp(345px,48vh,590px) }
+.deck-list button { gap:14px; text-align:left; width:100%; padding:16px 12px; border-bottom:1px solid var(--rule); font-size:14px }
+.deck-list button:hover { background:#efefeb }
+.deck-list button[aria-current=true] { background:#e6ebff; color:#193a9c; border-radius:11px; border-color:transparent }
+.deck-list button > span:nth-child(2) { flex:1; overflow-wrap:anywhere }
+.deck-list strong { font-weight:600 }
+.deck-list small { display:block; color:var(--muted); margin-top:4px; font-size:12px }
+.deck-miss { padding:60px 12px; text-align:center }
+.deck-miss button { color:var(--cobalt); margin-top:14px; text-decoration:underline }
+.workspace .review-paper { border:1px solid #d9d5cc; background:#fffdf6; box-shadow:0 7px #dadff3,0 15px 30px #2038740d }
+.review-prompt { text-align:center; padding:38px 0 }
+.review-prompt p { font:normal clamp(26px,3vw,38px)/1.25 Georgia,serif; overflow-wrap:anywhere }
+@media(max-width:1050px) {
+ .deck-layout { grid-template-columns:minmax(0,1fr) }
+ .deck-heading { gap:20px }
+ .deck-index { grid-row:2 }
+}
+@media(max-width:640px) {
+ .deck-heading > div:last-child { display:grid; grid-template-columns:1fr 1.3fr; width:100%; gap:8px }
+ .deck-heading button { padding:0 8px; font-size:13px }
+ .deck-heading button:last-child { grid-column:1/-1 }
+ .deck-filters { margin-bottom:20px }
+ .deck-filters > div { justify-content:space-between; gap:6px }
+ .study-sheet { min-height:310px; padding:22px 18px }
+ .study-sheet::before { bottom:-22% }
+ .sheet-top { font-size:12px }
+ .sheet-copy { padding:32px 0 }
+}
